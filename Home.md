@@ -30,9 +30,9 @@ _**General Notes:**_
 		export CC=/usr/bin/gcc-4.8
 		export CXX=/usr/bin/g++-4.8
     Perform following step to resolve git connectivity issue:
-    ```
+```
     git config --global url."git://github.com/".insteadOf "https://github.com/"
-    ```
+```
 
 *	SLES (12 SP3) Only
 
@@ -68,7 +68,7 @@ _**General Notes:**_
 
 	* **gcc**(4.8.5) - RHEL 6.9
 
-		```bash
+```bash
 		cd /<source_root>/
 		wget http://ftp.gnu.org/gnu/gcc/gcc-4.8.5/gcc-4.8.5.tar.gz
 		tar -xzf gcc-4.8.5.tar.gz && cd gcc-4.8.5
@@ -81,33 +81,33 @@ _**General Notes:**_
 		export LD_LIBRARY_PATH=/usr/local/lib64/:/usr/local/lib/:$LD_LIBRARY_PATH
 		sudo /sbin/ldconfig  
 		gcc --version
-		```
+```
 
 	* **git**(2.0.0) - RHEL 6.9 only
 
-		```bash
+```bash
 		cd /<source_root>/
 		wget https://www.kernel.org/pub/software/scm/git/git-2.0.0.tar.gz  
 		tar -xzf git-2.0.0.tar.gz && cd git-2.0.0
 		./configure --prefix=/usr/local && make && sudo make install
 		git --version
-		```
+```
 
 	* **snappy**(1.1.1) - SLES 11 SP4 only
 
-		```bash
+```bash
 		cd /<source_root>/
 		git clone https://github.com/couchbasedeps/snappy.git
 		cd snappy && git checkout 1.1.1
 		./configure --prefix=/usr/local --enable-shared --disable-static --disable-dependency-tracking --disable-gtest
 		make && sudo make install
-		```
+```
 
 
 **Other dependencies**
 
 *	Install Go (For RHEL & SLES)
-	```bash
+```bash
 	cd /<source_root>/
 	wget https://storage.googleapis.com/golang/go1.10.1.linux-s390x.tar.gz
 	chmod ugo+r go1.10.1.linux-s390x.tar.gz
@@ -117,22 +117,22 @@ _**General Notes:**_
 	sudo ln /usr/bin/gcc-4.8 /usr/bin/s390x-linux-gnu-gcc (sles11-sp4 only)
 	sudo ln /usr/local/bin/s390x-ibm-linux-gnu-gcc /usr/bin/s390x-linux-gnu-gcc (rhel 6.9 only)
 	sudo ln /usr/bin/gcc /usr/bin/s390x-linux-gnu-gcc (RHEL 7.3, RHEL 7.4, RHEL 7.5, SLES 12sp3, Ubuntu)
-	```
+```
 
 *   Libevent (2.0.9)  (RHEL 6.9, Sles11-sp4)
 
-	```bash
+```bash
 	cd /<source_root>/
 	git clone https://github.com/couchbasedeps/libevent.git
 	cd libevent && git checkout release-2.0.9-rc
 	ACLOCAL="aclocal -I /usr/share/aclocal" autoreconf -if
 	./autogen.sh && ./configure && make && sudo make install
 	sudo cp /usr/local/lib/libevent*  /usr/local/lib64 			(For RHEL 6.9)
-	```
+```
 
 *	To install Python 2.7.12 (For RHEL and SLES only), follow the steps given below
 
-	```bash
+```bash
 	cd /<source_root>/
 	wget https://www.python.org/ftp/python/2.7.12/Python-2.7.12.tar.xz
 	tar -xf Python-2.7.12.tar.xz
@@ -142,13 +142,13 @@ _**General Notes:**_
 	sudo mv /usr/bin/python /usr/bin/python_old
 	sudo ln -sf /usr/local/bin/python /usr/bin/
 	python -V
-	```    
+```    
 	_**Note:** ```python -V``` should show ```2.7.12```._
 
 
 *	To install CMake 3.5.2 (For RHEL and SLES only), follow the steps given below:
 
-	```bash
+```bash
 	sudo ln -sf /usr/local/lib64/libstdc++.so.6 /usr/lib64/libstdc++.so.6  (For RHEL 6.9 only)
 	export PATH=$PATH:/usr/lib64	(For RHEL 6.9 only)
 	export CC=/usr/bin/gcc  (For RHEL 6.9 only)
@@ -159,11 +159,11 @@ _**General Notes:**_
 	cd cmake-3.5.2
 	./configure --prefix=/usr/local
 	make && sudo make install
-	```
+```
 
 *	Build openssl (Ubuntu 18.04 only)
 
-    ```
+```
     cd /<source_root>/
     wget https://ftp.openssl.org/source/old/1.0.2/openssl-1.0.2h.tar.gz
     tar zxf openssl-1.0.2h.tar.gz
@@ -171,30 +171,30 @@ _**General Notes:**_
     ./config --prefix=/usr --openssldir=/etc/ssl --libdir=lib shared zlib-dynamic
     make
     sudo make install
-    ```
+```
 
     cp include/openssl/opensslconf.h  /usr/include/s390x-linux-gnu/openssl/opensslconf.h
 
 
 *	To install json, follow the steps given below:
-	```bash
+```bash
 	cd /<source_root>/
 	git clone https://github.com/nlohmann/json
 	cd json
 	export PATH=$PATH:`pwd`
- 	```
+```
 
   *	To install Boost 1.66.0 follow the steps given below:
-	```bash
+```bash
 	cd /<source_root>/
 	wget https://dl.bintray.com/boostorg/release/1.66.0/source/boost_1_66_0.tar.gz
 	tar -xvzf boost_1_66_0.tar.gz
 	ln -s <source_root>/boost_1_66_0/boost /usr/include/boost
- 	```
+```
 
 *	To install Erlang couchbase-watson, follow the steps given below:
 
-	```bash
+```bash
 	cd /<source_root>/
 	git clone https://github.com/couchbasedeps/erlang.git
 	cd erlang && git checkout couchbase-watson
@@ -202,21 +202,21 @@ _**General Notes:**_
 	touch lib/debugger/SKIP lib/megaco/SKIP lib/observer/SKIP lib/wx/SKIP
 	./configure --prefix=/usr/local --enable-smp-support --disable-hipe --disable-fp-exceptions CFLAGS="-fno-strict-aliasing -O3 -ggdb3 -DOPENSSL_NO_EC=1"
 	make -j$(cat /proc/cpuinfo | grep processor | wc -l) && sudo make install
-	```	 
+```	 
 
 *	To install Flatbuffers, follow the steps given below:
 
 	* Download the source code
 
-		```bash
+```bash
 		cd /<source_root>/
 		git clone https://github.com/google/flatbuffers
 		cd flatbuffers && git checkout v1.5.0
-		```
+```
 
 	* Edit the file `include/flatbuffers/flatbuffers.h`
 
-	```diff
+```diff
 	@@ -69,6 +69,7 @@
 
  	// The wire format uses a little endian encoding (since that's efficient for
@@ -225,35 +225,35 @@ _**General Notes:**_
  	#if !defined(FLATBUFFERS_LITTLEENDIAN)
    	#if defined(__GNUC__) || defined(__clang__)
 	#ifdef __BIG_ENDIAN__
-	```
+```
 
 	* Install Flatbuffers
 
-		```bash
+```bash
 		cmake -G "Unix Makefiles"
 		make && export PATH=$PATH:`pwd`
 		sudo make install
-		```
+```
 
 *	To install ICU 54.1, follow the steps given below:
 
-	```bash
+```bash
 	cd /<source_root>/
 	git clone https://github.com/couchbasedeps/icu4c.git
 	cd icu4c/source && git checkout r54.1
 	./configure --prefix=/usr/local --disable-extras --disable-layout --disable-tests --disable-samples
 	make && sudo make install
-	```
+```
 
 	* For RHEL/SLES
 
-		```
+```
 		sudo cp /usr/local/lib/libicu*  /usr/local/lib64
-		```
+```
 
 *	To install Jemalloc 4.3.1, follow the steps given below:
 
-	```bash
+```bash
 	cd /<source_root>/
 	git clone https://github.com/couchbasedeps/jemalloc.git
 	cd jemalloc && git checkout 4.3.1
@@ -262,21 +262,21 @@ _**General Notes:**_
 	CPPFLAGS=-I/usr/local/include ./configure --prefix=/usr/local --with-jemalloc-prefix=je_ --disable-cache-oblivious --disable-zone-allocator --enable-prof
 	make build_lib_shared
 	sudo make install_lib_shared install_include
-	```
+```
 
 *	To install V8 5.2-couchbase libraries, follow the steps given below:
 
-	```bash
+```bash
 	cd /<source_root>/
 	git clone https://github.com/couchbasedeps/v8.git
 	cd v8 && git checkout 5.2-couchbase
-	```
+```
 
 *	Edit the following file for Ubuntu (16.04 and 18.04) only
 
 	1. 	`/<source_root>/v8/test/cctest/interpreter/generate-bytecode-expectations.cc`
 
- 		```diff
+```diff
 			@@ -174,15 +174,14 @@ bool CollectGoldenFiles(std::vector<std::string>* golden_file_list,
 			DIR* directory = opendir(directory_path);
 			if (!directory) return false;
@@ -294,30 +294,30 @@ _**General Notes:**_
 			     }
 			+    entry = readdir(directory);
 			   }
- 		```
+```
 
 *	Follow the steps given below:
-	```bash
+```bash
 	make -j$(cat /proc/cpuinfo | grep processor | wc -l) s390x.release GYPFLAGS+="-Dcomponent=shared_library -Dv8_enable_backtrace=1 -Dv8_use_snapshot='true' -Dclang=0 -Dv8_use_external_startup_data=0 -Dv8_enable_i18n_support=0 -Dtest_isolation_mode=noop" PYTHONPATH=`pwd`/third_party/argparse-1.4.0 (For RHEL, SLES (12 SP3), and Ubuntu only)
 	make -j$(cat /proc/cpuinfo | grep processor | wc -l) s390x.release GYPFLAGS+="-Dcomponent=shared_library -Dv8_enable_backtrace=1 -Dv8_use_snapshot='true' -Dclang=0 -Dv8_use_external_startup_data=0 -Dv8_enable_i18n_support=0 -Dtest_isolation_mode=noop" CC_host=/usr/bin/gcc-4.8 CXX_host=/usr/bin/g++-4.8 PYTHONPATH=`pwd`/third_party/argparse-1.4.0 (For SLES 11 SP4 only)
 	sudo cp -vR include/* /usr/local/include/
 	sudo chmod 644 /usr/local/include/libplatform/libplatform.h
 	sudo chmod 644 /usr/local/include/v8*h
-	```
+```
 
 	* For RHEL/SLES
 
-		```
+```
 		sudo cp -v out/s390x.release/lib.target/libv8*.so /usr/local/lib64/
 		sudo chmod -f 755 /usr/local/lib64/libv8*.so
-		```
+```
 
 	* For Ubuntu
-******
-		```
+
+```
 		sudo cp -v out/s390x.release/lib.target/libv8*.so /usr/local/lib/
 		sudo chmod -f 755 /usr/local/lib/libv8*.so
-		```
+```
 
 
 
@@ -325,35 +325,35 @@ _**General Notes:**_
 
 *	Download the Repo tool using cURL tool and ensure that it has execute permissions
 
-	```bash
+```bash
 	cd /<source_root>/
 	curl https://storage.googleapis.com/git-repo-downloads/repo > repo
 	chmod a+x repo
-	```
+```
 
 #### Step 3 : Build, install and test Couchbase
 
 *	Create a directory couchbase
 
-	```bash
+```bash
 	mkdir -p /<source_root>/couchbase
-	```
+```
 
 *	Clone the Couchbase 5.1.0 release using the the manifest file via Repo tool with the _init_ and _sync_ commands
 
-	```bash
+```bash
 	cd /<source_root>/couchbase
 	git config --global user.email your@email.addr
 	git config --global user.name  your_name
 	../repo init -u git://github.com/couchbase/manifest -m released/5.1.0.xml
 	../repo sync
-	```
+```
 
 *	Edit the following files
 
-	1. `/<source_root>/couchbase/tlm/CMakeLists.txt`
+1. `/<source_root>/couchbase/tlm/CMakeLists.txt`
 
-    ```diff
+```diff
     @@ -73,7 +73,7 @@
 
      # Try to download the prebuilt 3rd-party dependencies by default
@@ -372,11 +372,11 @@ _**General Notes:**_
      INCLUDE(FindCouchbaseFlatbuffers)
      INCLUDE(FindCouchbaseValgrind)
      INCLUDE(FindCouchbaseV8)
-    ```
+```
 
- 	2. `/<source_root>/couchbase/forestdb/src/arch.h`
+2. `/<source_root>/couchbase/forestdb/src/arch.h`
 
-    ```diff
+```diff
     @@ -330,6 +330,10 @@
              #define spin_unlock(arg) pthread_spin_unlock(arg)
              #define spin_destroy(arg) pthread_spin_destroy(arg)
@@ -388,11 +388,11 @@ _**General Notes:**_
          #endif
          #ifndef mutex_t
              // mutex
-    ```
+```
 
-	3. `/<source_root>/couchbase/couchstore/src/views/bin/couch_view_file_merger.cc`
+3. `/<source_root>/couchbase/couchstore/src/views/bin/couch_view_file_merger.cc`
 
-    ```diff
+```diff
     @@ -37,8 +37,7 @@
          MERGE_FILE_TYPE_ID_BTREE = 'i',
          MERGE_FILE_TYPE_MAPREDUCE_VIEW = 'v',
@@ -403,11 +403,11 @@ _**General Notes:**_
 
      int main(int argc, char *argv[])
      {
-    ```
+```
 
-	4. `/<source_root>/couchbase/forestdb/utils/debug.cc`
+4. `/<source_root>/couchbase/forestdb/utils/debug.cc`
 
-    ```diff
+```diff
     @@ -89,6 +89,8 @@
       ucontext_t *u = (ucontext_t *)context;
     #ifdef REG_RIP // Test if the Program Counter is 64 bits
@@ -417,9 +417,9 @@ _**General Notes:**_
     #else // 32 bit machine, PC is stored in %eip register
       unsigned char *pc = (unsigned char *)u->uc_mcontext.gregs[REG_EIP];
     #endif // REG_RIP for 64-bit machines
-    ```
+```
 
-	5. `/<source_root>/couchbase/platform/CMakeLists.txt`
+5. `/<source_root>/couchbase/platform/CMakeLists.txt`
 
 ```diff
     @@ -187,7 +187,6 @@
@@ -432,7 +432,7 @@ _**General Notes:**_
                              src/global_new_replacement.cc
 ```
 
-	6. `/<source_root>/couchbase/platform/include/platform/crc32c.h`
+6. `/<source_root>/couchbase/platform/include/platform/crc32c.h`
 
 ```diff
 		@@ -39,7 +39,7 @@
@@ -445,7 +445,7 @@ _**General Notes:**_
 		 #endif
 ```
 
-	7. `/<source_root>/couchbase/platform/src/crc32c.cc `
+7. `/<source_root>/couchbase/platform/src/crc32c.cc `
 
 ```diff
 		@@ -52,6 +52,7 @@
@@ -488,9 +488,9 @@ _**General Notes:**_
 		 }
 ```
 
-	8. `/<source_root>/couchbase/platform/tests/CMakeLists.txt`
+8. `/<source_root>/couchbase/platform/tests/CMakeLists.txt`
 
-    ```diff
+```diff
     @@ -5,7 +5,7 @@
     ADD_SUBDIRECTORY(checked_snprintf)
     ADD_SUBDIRECTORY(cjson)
@@ -500,11 +500,11 @@ _**General Notes:**_
     ADD_SUBDIRECTORY(dirutils)
     ADD_SUBDIRECTORY(gethrtime)
     ADD_SUBDIRECTORY(gettimeofday)
-    ```
+```
 
-	9. `/<source_root>/couchbase/goproj/src/github.com/couchbase/indexing/secondary/memdb/skiplist/skiplist.go `
+9. `/<source_root>/couchbase/goproj/src/github.com/couchbase/indexing/secondary/memdb/skiplist/skiplist.go `
 
-    ```diff
+```diff
 		@@ -74,12 +74,13 @@ func NewWithConfig(cfg Config) *Skiplist {
 				}
 
@@ -525,11 +525,11 @@ _**General Notes:**_
 				} else {
 						s.freeNode = func(*Node) {}
 				}
-    ```
+```
 
- 	10. `/<source_root>/couchbase/kv_engine/daemon/subdocument_validators.cc`
+10. `/<source_root>/couchbase/kv_engine/daemon/subdocument_validators.cc`
 
-    ```diff
+```diff
     @@ -435,7 +435,7 @@
 
     if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
@@ -539,11 +539,11 @@ _**General Notes:**_
         (req->request.datatype != PROTOCOL_BINARY_RAW_BYTES)) {
           return PROTOCOL_BINARY_RESPONSE_EINVAL;
         }
-     ```
+```
 
- 	11.	`/<source_root>/couchbase/benchmark/src/cycleclock.h`
+11.	`/<source_root>/couchbase/benchmark/src/cycleclock.h`
 
-     ```diff
+```diff
     @@ -82,6 +82,11 @@
        uint64_t low, high;
        __asm__ volatile("rdtsc" : "=a"(low), "=d"(high));
@@ -556,12 +556,11 @@ _**General Notes:**_
      #elif defined(__powerpc__) || defined(__ppc__)
        // This returns a time-base, which is not always precisely a cycle-count.
        int64_t tbl, tbu0, tbu1;
+```
 
-     ```
+12. `/<source_root>/couchbase/platform/include/platform/cacheline_padded.h`
 
- 	12. `/<source_root>/couchbase/platform/include/platform/cacheline_padded.h`
-
- 		```diff
+```diff
 		@@ -20,7 +20,7 @@
 		 // expect this to be a single cache line (64B on x86-64), but on
 		 // Sandybridge (at least) it has been observed that pairs of
@@ -570,11 +569,11 @@ _**General Notes:**_
 		+#define FALSE_SHARING_RANGE 64
 
 		 namespace cb {
- 		```
+```
 
- 	13. `/<source_root>/couchbase/kv_engine/engines/ep/src/ep_engine.cc`
+13. `/<source_root>/couchbase/kv_engine/engines/ep/src/ep_engine.cc`
 
- 		```diff
+```diff
     @@ -4353,7 +4353,7 @@
                  vb_id);
 
@@ -584,22 +583,22 @@ _**General Notes:**_
              struct key_stats kstats;
              memset(&kstats, 0, sizeof(key_stats));
              ENGINE_ERROR_CODE rv = kvBucket->getKeyStats(
-    ```
+```
 
-  14. /<source_root>/couchbase/tlm/cmake/Modules/FindCouchbaseNlohmannJson.cmake
+14. /<source_root>/couchbase/tlm/cmake/Modules/FindCouchbaseNlohmannJson.cmake
   In the following, substitute the actual directory for <source_root>
-    ```diff
+```diff
     @@ -3,7 +3,7 @@
     #
     #  NLOHMANN_JSON_INCLUDE_DIR
 
     -SET(_nhlomann_json_exploded ${CMAKE_BINARY_DIR}/tlm/deps/json.exploded)
     +SET(_nhlomann_json_exploded <source_root>/json/)
-    ```
+```
 
 *	Edit the following file for Ubuntu (16.04 and 18.04) only
-    1. `/<source_root>/couchbase/kv_engine/engines/ep/tests/ep_testsuite_xdcr.cc`
-    	```diff
+1. `/<source_root>/couchbase/kv_engine/engines/ep/tests/ep_testsuite_xdcr.cc`
+```diff
       @@ -2384,7 +2384,7 @@
            itemMeta.flags = 0xdeadbeef;
 
@@ -609,11 +608,11 @@ _**General Notes:**_
 
            int force = 0;
 
- 		```
+```
 
 *	Edit the following file for Ubuntu 16.04 only
-    1. `/<source_root>/couchbase/tlm/cmake/Modules/FindCouchbaseLibevent.cmake`
-    	```diff
+1. `/<source_root>/couchbase/tlm/cmake/Modules/FindCouchbaseLibevent.cmake`
+```diff
 		@@ -45,8 +44,11 @@ macro(get_directory _dirname filename)
 			 get_filename_component(${_dirname} ${resolved} DIRECTORY)
 		   endif ()
@@ -624,11 +623,11 @@ _**General Notes:**_
 		+set(LIBEVENT_CORE_LIB /usr/lib/s390x-linux-gnu/libevent_core.so)
 		+set(LIBEVENT_THREAD_LIB /usr/lib/s390x-linux-gnu/libevent_pthreads.so)
 		 set(_libevent_exploded ${CMAKE_BINARY_DIR}/tlm/deps/libevent.exploded)
- 		```
+```
 
 *	Replace Boltdb package
 
-	```bash
+```bash
 	cd <source_root>/couchbase/godeps/src/github.com/
 	mv boltdb boltdb_ORIG
 	mkdir boltdb
@@ -636,85 +635,85 @@ _**General Notes:**_
 	git clone https://github.com/boltdb/bolt.git
 	cd bolt/
 	git checkout v1.3.0
-	```
+```
 
 *	Add the  s390x crc32 support to the source code.
 
-	```
+```
 	cd /<source_root>/
 	git clone https://github.com/linux-on-ibm-z/crc32-s390x
 	cd crc32-s390x
 	export CC=/usr/bin/gcc (For RHEL 6.9, Ubuntu 16.04, 18.04 only)
 	make && sudo cp crc32-s390x.h /usr/local/include/
-	```
+```
 
 	* For RHEL/SLES
 
-		```
+```
 		sudo cp libcrc32_s390x.a /usr/local/lib64/
-		```
+```
 
 	* For Ubuntu
 
-		```
+```
 		sudo cp libcrc32_s390x.a /usr/local/lib/
-		```
+```
 
 *	Set environment variables
 
-	```bash
+```bash
 	export CB_MULTI_GO=0
 	export CC=/usr/local/bin/s390x-ibm-linux-gnu-gcc (For RHEL 6.9 only)
 	export CC=/usr/bin/gcc-4.8 (For SLES 11 SP4 only)
-	```
+```
 
 *	Install go tool yacc
 
-	```bash
+```bash
 	export GOPATH=$HOME/go
 	go get -u golang.org/x/tools/cmd/goyacc
-    ```
+```
 
 	*  RHEL & SLES
-    ```bash
+```bash
 	sudo ln -s $GOPATH/bin/goyacc /usr/local/go/pkg/tool/linux_s390x/
 	sudo ln -sf /usr/local/go/pkg/tool/linux_s390x/goyacc /usr/local/go/pkg/tool/linux_s390x/yacc
 	sudo chmod -f 755 /usr/local/go/pkg/tool/linux_s390x/goyacc          
-	```
+```
 
     *  Ubuntu
-	```bash
+```bash
 	sudo cp $HOME/go/bin/goyacc /usr/lib/go-1.9/pkg/tool/linux_s390x/      
 	sudo chown root:root /usr/lib/go-1.9/pkg/tool/linux_s390x/goyacc      
 	sudo chmod -f 755 /usr/lib/go-1.9/pkg/tool/linux_s390x/goyacc         
 	sudo ln -sf /usr/lib/go-1.9/pkg/tool/linux_s390x/goyacc /usr/lib/go-1.9/pkg/tool/linux_s390x/yacc
-    ```
+```
 
 *	Run the make command and start the building procedure
 
-	```bash
+```bash
 	cd /<source_root>/couchbase/
 	make
-	```		
+```		
 	***Note**:
 				Sometimes couchbase will automatically install incompatible versions of go on RHEL and SLES.
 				If the build fails with the message: "Failed running go install"
 				Then run the following commands before restarting the build.
 
-	```bash
+```bash
 	cd /<source_root>/.cbdepscache/exploded/s390x
 	rm -rf .cbdepscache/exploded/s390x
 	sudo ln -s /usr/local/go .cbdepscache/exploded/s390x/
 	cd /<source_root>/couchbase/
 	make clean
-	```
+```
 
 *	Run the test cases using ctest tool
 
-	```bash
+```bash
 	cd /<source_root>/couchbase/build/
 	ctest
-	```    
+```    
 	***Note**:
 				As of publishing this recipe, the following errors occur exclusive to z.These are only problems
 				with the written test cases, and do not indicate problems in couch-base itself.
