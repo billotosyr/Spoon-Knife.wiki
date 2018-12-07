@@ -1,6 +1,6 @@
 # Building Couchbase
 
-The instructions provided below specify the steps to build Couchbase version 5.1.0 on IBM z Systems for following distributions:
+The instructions provided below specify the steps to build Couchbase version 6.0.0 on IBM z Systems for following distributions:
 
 * RHEL (6.9, 7.3, 7.4, 7.5)
 * SLES (11 SP4, 12 SP3)
@@ -274,7 +274,7 @@ _**General Notes:**_
 
 *	Edit the following file for Ubuntu (16.04 and 18.04) only
 
-	1. 	`/<source_root>/v8/test/cctest/interpreter/generate-bytecode-expectations.cc`
+1. 	`/<source_root>/v8/test/cctest/interpreter/generate-bytecode-expectations.cc`
 
 ```diff
 			@@ -174,15 +174,14 @@ bool CollectGoldenFiles(std::vector<std::string>* golden_file_list,
@@ -339,13 +339,13 @@ _**General Notes:**_
 	mkdir -p /<source_root>/couchbase
 ```
 
-*	Clone the Couchbase 5.1.0 release using the the manifest file via Repo tool with the _init_ and _sync_ commands
+*	Clone the Couchbase 6.0.0 release using the the manifest file via Repo tool with the _init_ and _sync_ commands
 
 ```bash
 	cd /<source_root>/couchbase
 	git config --global user.email your@email.addr
 	git config --global user.name  your_name
-	../repo init -u git://github.com/couchbase/manifest -m released/5.1.0.xml
+	../repo init -u git://github.com/couchbase/manifest -m released/6.0.0.xml
 	../repo sync
 ```
 
@@ -594,6 +594,17 @@ _**General Notes:**_
 
     -SET(_nhlomann_json_exploded ${CMAKE_BINARY_DIR}/tlm/deps/json.exploded)
     +SET(_nhlomann_json_exploded <source_root>/json/)
+```
+15. /<source_root>/couchbase//kv_engine/engines/ep/src/tagged_ptr.h
+```diff
+@@ -19,7 +19,7 @@
+
+#include <memory>
+
+-#if !__x86_64__ && !_M_X64
++#if !__x86_64__ && !_M_X64 && !__s390x__
+#error "TaggedPtr is x64 specific code.  Not tested on other architectures"
+#endif
 ```
 
 *	Edit the following file for Ubuntu (16.04 and 18.04) only
