@@ -19,7 +19,7 @@ _**General Notes:**_
 		sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-5 40
 		sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-5 40
 		
-			_**Note:** ```python -V``` should show ```2.7.12```._
+			_**Note:** `python -V` should show `2.7.12`._
 
 *	Ubuntu (16.04) Only
 
