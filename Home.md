@@ -14,11 +14,11 @@ _**General Notes:**_
 
 
 *   Ubuntu (16.04) Only
-
+```bash
 		sudo apt-get update && sudo apt-get install autoconf automake check cmake curl flex gcc-5 git g++-5 libcurl4-openssl-dev libevent-dev libglib2.0-dev libncurses5-dev libsnappy-dev libssl-dev libtool libxml2-utils make openssl pkg-config python python-dev ruby sqlite3 subversion tar unixodbc unixodbc-dev vim wget xsltproc golang-1.10 xinetd
 		sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-5 40
 		sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-5 40
-		
+```
 			_**Note:** `python -V` should show `2.7.12`._
 
 *	Ubuntu (16.04) Only
