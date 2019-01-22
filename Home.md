@@ -19,7 +19,7 @@ _**General Notes:**_
 		sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-5 40
 		sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-5 40
 		
-			**Note:** `python -V` should show `2.7.12`._
+			_**Note:** ```python -V``` should show ```2.7.12```._
 
 *	Ubuntu (16.04) Only
 
@@ -33,15 +33,7 @@ _**General Notes:**_
 		export PATH=$JAVA_HOME/bin:$PATH
 		export PATH=/usr/lib/go-1.10/bin:$PATH
 		
-		**Note:** 
-```bash
-java -version
-``` 
-should show 
-```bash
-1.8.0_191
-```
-.
+		_**Note:** ```java -version``` should show ```1.8.0_191```._
 
 
 **Other dependencies**
