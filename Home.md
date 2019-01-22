@@ -2,9 +2,7 @@
 
 The instructions provided below specify the steps to build Couchbase version 6.0.0 on IBM z Systems for following distributions:
 
-* RHEL (6.9, 7.3, 7.4, 7.5)
-* SLES (11 SP4, 12 SP3)
-* Ubuntu (16.04, 18.04)
+* Ubuntu (16.04)
 
 _**General Notes:**_  
 
@@ -14,167 +12,35 @@ _**General Notes:**_
 
 #### Step 1 : Install the Dependencies
 
-*	RHEL 6.9 Only
-
-		sudo yum install autoconf automake bzip2 bzip2-devel check-devel cmake curl expat-devel gcc gcc-c++ gettext-devel git java-1.7.1-ibm java-1.7.1-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel openssl-devel patch perl-devel pkgconfig openssl ruby-devel snappy-devel sqlite-devel subversion tar unixODBC unixODBC-devel vim wget xz xz-devel zlib-devel xinetd flex
-
-
-*	RHEL (7.3, 7.4, 7.5) Only
-
-		sudo yum install autoconf automake bzip2-devel check-devel cmake curl flex gcc-c++ git java-1.7.1-ibm java-1.7.1-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel openssl openssl-devel pkgconfig snappy-devel sqlite-devel subversion tar unixODBC unixODBC-devel vim wget xinetd
-
-
-*	SLES 11 SP4 Only
-
-		sudo zypper install autoconf automake bzip2 check-devel compat curl-openssl1 flex gawk gcc gcc-c++ gcc-z9 gcc48-c++ git java-1_7_1-ibm-devel libaio-devel libbz2-devel libcurl-devel libglib-2_0-0 libopenssl-devel libtool lksctp-tools-devel make m4 ncurses-devel openssl patch pkg-config python-devel python-xml sqlite3-devel subversion tar unixODBC unixODBC-devel vim wget-openssl1 xz zip zlib-devel xinetd
-		export CC=/usr/bin/gcc-4.8
-		export CXX=/usr/bin/g++-4.8
-    Perform following step to resolve git connectivity issue:
-```
-    git config --global url."git://github.com/".insteadOf "https://github.com/"
-```
-
-*	SLES (12 SP3) Only
-
-		sudo zypper install autoconf automake bzip2 check-devel cmake compat curl flex gcc gcc-c++ git java-1_7_1-ibm-devel libaio-devel libbz2-devel libcloog-isl4 libcurl-devel libevent-devel libglib-2_0-0 libmozjs-17_0 libopenssl-devel libstdc++-devel libtool libxml2-tools libxslt-tools lksctp-tools-devel make m4 ncurses-devel openssl patch pkg-config python-devel python-pyOpenSSL python-xml ruby2.1 snappy-devel sqlite3-devel subversion tar unixODBC unixODBC-devel vim wget which xz xz-devel zip zlib-devel xinetd
-
 
 *   Ubuntu (16.04) Only
 
-		sudo apt-get update && sudo apt-get install autoconf automake check cmake curl flex gcc-4.8 git g++-4.8 libcurl4-openssl-dev libevent-dev libglib2.0-dev libncurses5-dev libsnappy-dev libssl-dev libtool libxml2-utils make openssl pkg-config python python-dev ruby sqlite3 subversion tar unixodbc unixodbc-dev vim wget xsltproc golang-1.9 xinetd
-		sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-4.8 40
-		sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-4.8 40
-
-*   Ubuntu (18.04) Only
-
-		sudo apt-get update && sudo apt-get install autoconf automake check cmake curl flex git libevent-dev libglib2.0-dev libncurses5-dev libsnappy-dev libtool libxml2-utils make pkg-config python python-dev ruby sqlite3 subversion tar unixodbc unixodbc-dev vim wget xsltproc golang-1.9 xinetd libcurl4-gnutls-dev libssl1.0-dev
+		sudo apt-get update && sudo apt-get install autoconf automake check cmake curl flex gcc-5 git g++-5 libcurl4-openssl-dev libevent-dev libglib2.0-dev libncurses5-dev libsnappy-dev libssl-dev libtool libxml2-utils make openssl pkg-config python python-dev ruby sqlite3 subversion tar unixodbc unixodbc-dev vim wget xsltproc golang-1.10 xinetd
 		sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-5 40
 		sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-5 40
+		
+			_**Note:** ```python -V``` should show ```2.7.12```._
 
-*	Ubuntu (16.04 and 18.04) Only
+*	Ubuntu (16.04) Only
 
 		Install Java
 		cd /<source_root>/
 	    Download the Java SDK 8 Installable package for Linux on z Systems 64-bit from [here](https://developer.ibm.com/javasdk/downloads/#tab_sdk8) and use the command below to install java  
 
-	    chmod +x ibm-java-s390x-sdk-8.0-5.17.bin
-		sudo ./ibm-java-s390x-sdk-8.0-5.17.bin
+	    chmod +x ibm-java-s390x-sdk-8.0-5.27.bin
+		sudo ./ibm-java-s390x-sdk-8.0-5.27.bin
 		export JAVA_HOME=<path_to_java_installation_directory>
 		export PATH=$JAVA_HOME/bin:$PATH
-		export PATH=/usr/lib/go-1.9/bin:$PATH
-
-
-*	For RHEL 6.9 and SLES 11 SP4, install following additional dependencies:
-
-	* **gcc**(4.8.5) - RHEL 6.9
-
-```bash
-	cd /<source_root>/
-	wget http://ftp.gnu.org/gnu/gcc/gcc-4.8.5/gcc-4.8.5.tar.gz
-	tar -xzf gcc-4.8.5.tar.gz && cd gcc-4.8.5
-	./contrib/download_prerequisites
-	mkdir build && cd build/
-	../configure --disable-multilib --disable-checking --enable-languages=c,c++ --enable-multiarch --enable-shared --enable-threads=posix --without-included-gettext --with-system-zlib --prefix=/usr/local
-	make && sudo make install
-	export CC=/usr/local/bin/s390x-ibm-linux-gnu-gcc
-	export CXX=/usr/local/bin/s390x-ibm-linux-gnu-g++
-	export LD_LIBRARY_PATH=/usr/local/lib64/:/usr/local/lib/:$LD_LIBRARY_PATH
-	sudo /sbin/ldconfig  
-	gcc --version
-```
-
-	* **git**(2.0.0) - RHEL 6.9 only
-
-```bash
-	cd /<source_root>/
-	wget https://www.kernel.org/pub/software/scm/git/git-2.0.0.tar.gz  
-	tar -xzf git-2.0.0.tar.gz && cd git-2.0.0
-	./configure --prefix=/usr/local && make && sudo make install
-	git --version
-```
-
-	* **snappy**(1.1.1) - SLES 11 SP4 only
-
-```bash
-	cd /<source_root>/
-	git clone https://github.com/couchbasedeps/snappy.git
-	cd snappy && git checkout 1.1.1
-	./configure --prefix=/usr/local --enable-shared --disable-static --disable-dependency-tracking --disable-gtest
-	make && sudo make install
-```
+		export PATH=/usr/lib/go-1.10/bin:$PATH
+		
+		_**Note:** ```java -version``` should show ```1.8.0_191```._
 
 
 **Other dependencies**
 
-*	Install Go (For RHEL & SLES)
-```bash
-	cd /<source_root>/
-	wget https://storage.googleapis.com/golang/go1.10.1.linux-s390x.tar.gz
-	chmod ugo+r go1.10.1.linux-s390x.tar.gz
-	sudo tar -C /usr/local -xzf go1.10.1.linux-s390x.tar.gz
-	export PATH=$PATH:/usr/local/go/bin
-
-	sudo ln /usr/bin/gcc-4.8 /usr/bin/s390x-linux-gnu-gcc (sles11-sp4 only)
-	sudo ln /usr/local/bin/s390x-ibm-linux-gnu-gcc /usr/bin/s390x-linux-gnu-gcc (rhel 6.9 only)
-	sudo ln /usr/bin/gcc /usr/bin/s390x-linux-gnu-gcc (RHEL 7.3, RHEL 7.4, RHEL 7.5, SLES 12sp3, Ubuntu)
-```
-
-*   Libevent (2.0.9)  (RHEL 6.9, Sles11-sp4)
-
-```bash
-	cd /<source_root>/
-	git clone https://github.com/couchbasedeps/libevent.git
-	cd libevent && git checkout release-2.0.9-rc
-	ACLOCAL="aclocal -I /usr/share/aclocal" autoreconf -if
-	./autogen.sh && ./configure && make && sudo make install
-	sudo cp /usr/local/lib/libevent*  /usr/local/lib64 			(For RHEL 6.9)
-```
-
-*	To install Python 2.7.12 (For RHEL and SLES only), follow the steps given below
-
-```bash
-	cd /<source_root>/
-	wget https://www.python.org/ftp/python/2.7.12/Python-2.7.12.tar.xz
-	tar -xf Python-2.7.12.tar.xz
-	cd Python-2.7.12
-	./configure --prefix=/usr/local
-	make && sudo make install
-	sudo mv /usr/bin/python /usr/bin/python_old
-	sudo ln -sf /usr/local/bin/python /usr/bin/
-	python -V
-```    
-	_**Note:** ```python -V``` should show ```2.7.12```._
 
 
-*	To install CMake 3.5.2 (For RHEL and SLES only), follow the steps given below:
 
-```bash
-	sudo ln -sf /usr/local/lib64/libstdc++.so.6 /usr/lib64/libstdc++.so.6  (For RHEL 6.9 only)
-	export PATH=$PATH:/usr/lib64	(For RHEL 6.9 only)
-	export CC=/usr/bin/gcc  (For RHEL 6.9 only)
-	export CXX=/usr/bin/g++  (For RHEL 6.9 only)
-	cd /<source_root>/
-	wget https://cmake.org/files/v3.5/cmake-3.5.2.tar.gz
-	tar -xzf cmake-3.5.2.tar.gz
-	cd cmake-3.5.2
-	./configure --prefix=/usr/local
-	make && sudo make install
-```
-
-*	Build openssl (Ubuntu 18.04 only)
-
-```bash
-  cd /<source_root>/
-  wget https://ftp.openssl.org/source/old/1.0.2/openssl-1.0.2h.tar.gz
-  tar zxf openssl-1.0.2h.tar.gz
-  cd openssl-1.0.2h
-  ./config --prefix=/usr --openssldir=/etc/ssl --libdir=lib shared zlib-dynamic
-  make
-  sudo make install
-	cp include/openssl/opensslconf.h
-	/usr/include/s390x-linux-gnu/openssl/opensslconf.h
-	sudo apt-get install libssl1.0-dev
-```
 
 
 *	To install json, follow the steps given below:
@@ -190,7 +56,7 @@ _**General Notes:**_
 	cd /<source_root>/
 	wget https://dl.bintray.com/boostorg/release/1.66.0/source/boost_1_66_0.tar.gz
 	tar -xvzf boost_1_66_0.tar.gz
-	ln -s <source_root>/boost_1_66_0/boost /usr/include/boost
+	sudo ln -s <source_root>/boost_1_66_0/boost /usr/include/boost
 ```
 
 *	To install Erlang couchbase-watson, follow the steps given below:
@@ -246,11 +112,6 @@ _**General Notes:**_
 	make && sudo make install
 ```
 
-	* For RHEL/SLES
-
-```bash
-	sudo cp /usr/local/lib/libicu*  /usr/local/lib64
-```
 
 *	To install Jemalloc 4.3.1, follow the steps given below:
 
@@ -265,52 +126,21 @@ _**General Notes:**_
 	sudo make install_lib_shared install_include
 ```
 
-*	To install V8 5.2-couchbase libraries, follow the steps given below:
+*	To install V8 5.9-couchbase libraries, follow the steps given below:
 
 ```bash
 	cd /<source_root>/
 	git clone https://github.com/couchbasedeps/v8.git
-	cd v8 && git checkout 5.2-couchbase
+	cd v8 && git checkout 5.9-couchbase
 ```
 
-*	Edit the following file for Ubuntu (16.04 and 18.04) only
-
-1. 	`/<source_root>/v8/test/cctest/interpreter/generate-bytecode-expectations.cc`
-
-```diff
-@@ -174,15 +174,14 @@ bool CollectGoldenFiles(std::vector<std::string>* golden_file_list,
-DIR* directory = opendir(directory_path);
-if (!directory) return false;
-
--  dirent entry_buffer;
--  dirent* entry;
--
--  while (readdir_r(directory, &entry_buffer, &entry) == 0 && entry) {
-+  dirent* entry = readdir(directory);
-+  while (entry) {
-     if (StrEndsWith(entry->d_name, ".golden")) {
-       std::string golden_filename(kGoldenFilesPath);
-       golden_filename += entry->d_name;
-       golden_file_list->push_back(golden_filename);
-     }
-+    entry = readdir(directory);
-   }
-```
 
 *	Follow the steps given below:
 ```bash
-	make -j$(cat /proc/cpuinfo | grep processor | wc -l) s390x.release GYPFLAGS+="-Dcomponent=shared_library -Dv8_enable_backtrace=1 -Dv8_use_snapshot='true' -Dclang=0 -Dv8_use_external_startup_data=0 -Dv8_enable_i18n_support=0 -Dtest_isolation_mode=noop" PYTHONPATH=`pwd`/third_party/argparse-1.4.0 (For RHEL, SLES (12 SP3), and Ubuntu only)
-	make -j$(cat /proc/cpuinfo | grep processor | wc -l) s390x.release GYPFLAGS+="-Dcomponent=shared_library -Dv8_enable_backtrace=1 -Dv8_use_snapshot='true' -Dclang=0 -Dv8_use_external_startup_data=0 -Dv8_enable_i18n_support=0 -Dtest_isolation_mode=noop" CC_host=/usr/bin/gcc-4.8 CXX_host=/usr/bin/g++-4.8 PYTHONPATH=`pwd`/third_party/argparse-1.4.0 (For SLES 11 SP4 only)
+	make -j$(cat /proc/cpuinfo | grep processor | wc -l) s390x.release GYPFLAGS+="-Dcomponent=shared_library -Dv8_enable_backtrace=1 -Dv8_use_snapshot='true' -Dclang=0 -Dv8_use_external_startup_data=0 -Dv8_enable_i18n_support=0 -Dtest_isolation_mode=noop" PYTHONPATH=`pwd`/third_party/argparse-1.4.0
 	sudo cp -vR include/* /usr/local/include/
 	sudo chmod 644 /usr/local/include/libplatform/libplatform.h
 	sudo chmod 644 /usr/local/include/v8*h
-```
-
-	* For RHEL/SLES
-
-```bash
-	sudo cp -v out/s390x.release/lib.target/libv8*.so /usr/local/lib64/
-	sudo chmod -f 755 /usr/local/lib64/libv8*.so
 ```
 
 	* For Ubuntu
@@ -586,7 +416,7 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
          ENGINE_ERROR_CODE rv = kvBucket->getKeyStats(
 ```
 
-14. /<source_root>/couchbase/tlm/cmake/Modules/FindCouchbaseNlohmannJson.cmake
+14. `/<source_root>/couchbase/tlm/cmake/Modules/FindCouchbaseNlohmannJson.cmake`
   In the following, substitute the actual directory for <source_root>
 ```diff
 @@ -3,7 +3,7 @@
@@ -596,7 +426,7 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
 -SET(_nhlomann_json_exploded ${CMAKE_BINARY_DIR}/tlm/deps/json.exploded)
 +SET(_nhlomann_json_exploded <source_root>/json/)
 ```
-15. /source_root/couchbase/kv_engine/engines/ep/src/tagged_ptr.h
+15. `/source_root/couchbase/kv_engine/engines/ep/src/tagged_ptr.h`
 
 ```diff
 @@ -19,7 +19,7 @@
@@ -609,6 +439,22 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
  #endif
  ```
 
+16. `/<source_root>/couchbasetlm/cmake/Modules/CBDownloadDeps.cmake`
+
+```diff
+@@ -269,11 +269,7 @@
+       SET (_gofile "go${GOVERSION}.freebsd-amd64.tar.gz")
+    ELSE ()
+       # Presumed Linux
+-      SET (_gofile "go${GOVERSION}.linux-amd64.tar.gz")
++      IF  (_arch STREQUAL "s390x")
++         SET (_gofile "go${GOVERSION}.linux-s390x.tar.gz")
++      ELSE ()
++         SET (_gofile "go${GOVERSION}.linux-amd64.tar.gz")
++      ENDIF ()
+    SET (_cachefile "${CB_DOWNLOAD_DEPS_CACHE}/${_gofile}")
+    IF (NOT EXISTS "${_cachefile}")
+```
 
 *	Edit the following file for Ubuntu (16.04 and 18.04) only
 1. `/<source_root>/couchbase/kv_engine/engines/ep/tests/ep_testsuite_xdcr.cc`
@@ -656,14 +502,8 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
 	cd /<source_root>/
 	git clone https://github.com/linux-on-ibm-z/crc32-s390x
 	cd crc32-s390x
-	export CC=/usr/bin/gcc (For RHEL 6.9, Ubuntu 16.04, 18.04 only)
+	export CC=/usr/bin/gcc
 	make && sudo cp crc32-s390x.h /usr/local/include/
-```
-
-	* For RHEL/SLES
-
-```bash
-	sudo cp libcrc32_s390x.a /usr/local/lib64/
 ```
 
 	* For Ubuntu
@@ -672,12 +512,18 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
 	sudo cp libcrc32_s390x.a /usr/local/lib/
 ```
 
+*    Replace sys package
+
+```bash
+cd <source_root>/couchbase/godeps/src/golang.org/x/
+mv sys sys_ORIG
+git clone https://github.com/golang/sys.git
+```
+
 *	Set environment variables
 
 ```bash
 	export CB_MULTI_GO=0
-	export CC=/usr/local/bin/s390x-ibm-linux-gnu-gcc (For RHEL 6.9 only)
-	export CC=/usr/bin/gcc-4.8 (For SLES 11 SP4 only)
 ```
 
 *	Install go tool yacc
@@ -687,19 +533,12 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
 	go get -u golang.org/x/tools/cmd/goyacc
 ```
 
-	*  RHEL & SLES
-```bash
-	sudo ln -s $GOPATH/bin/goyacc /usr/local/go/pkg/tool/linux_s390x/
-	sudo ln -sf /usr/local/go/pkg/tool/linux_s390x/goyacc /usr/local/go/pkg/tool/linux_s390x/yacc
-	sudo chmod -f 755 /usr/local/go/pkg/tool/linux_s390x/goyacc          
-```
-
     *  Ubuntu
 ```bash
-	sudo cp $HOME/go/bin/goyacc /usr/lib/go-1.9/pkg/tool/linux_s390x/      
-	sudo chown root:root /usr/lib/go-1.9/pkg/tool/linux_s390x/goyacc      
-	sudo chmod -f 755 /usr/lib/go-1.9/pkg/tool/linux_s390x/goyacc         
-	sudo ln -sf /usr/lib/go-1.9/pkg/tool/linux_s390x/goyacc /usr/lib/go-1.9/pkg/tool/linux_s390x/yacc
+	sudo cp $HOME/go/bin/goyacc /usr/lib/go-1.10/pkg/tool/linux_s390x/      
+	sudo chown root:root /usr/lib/go-1.10/pkg/tool/linux_s390x/goyacc      
+	sudo chmod -f 755 /usr/lib/go-1.10/pkg/tool/linux_s390x/goyacc         
+	sudo ln -sf /usr/lib/go-1.10/pkg/tool/linux_s390x/goyacc /usr/lib/go-1.10/pkg/tool/linux_s390x/yacc
 ```
 
 *	Run the make command and start the building procedure
@@ -708,18 +547,7 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
 	cd /<source_root>/couchbase/
 	make
 ```		
-	***Note**:
-				Sometimes couchbase will automatically install incompatible versions of go on RHEL and SLES.
-				If the build fails with the message: "Failed running go install"
-				Then run the following commands before restarting the build.
 
-```bash
-	cd /<source_root>/.cbdepscache/exploded/s390x
-	rm -rf .cbdepscache/exploded/s390x
-	sudo ln -s /usr/local/go .cbdepscache/exploded/s390x/
-	cd /<source_root>/couchbase/
-	make clean
-```
 
 *	Run the test cases using ctest tool
 
@@ -737,11 +565,6 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
 				                    the test case checks for the size specifically, and fails when it finds an unexpected value.
 
 	- memcached_mcbp_test: The test case leaves garbage data inside of a variable, causing an error once the variable is used.
-
-	***Note**: These tests fail on z, but also fail on x86 and so are not a concern.
-
-    - Ubuntu, and Rhel (7.3, 7.4, 7.5): ep-engine_ep_unit_tests, memcached-auditconfig-test, memcached-config, platform-dirutils-test
-    - sles12-sp3: compact_functional_test, ep-engine_ep_unit_tests, fdb_functional_test, memcached-auditconfig-test, memcached-config, multi_kv_functional_test, mvcc_functional_test, platform-dirutils-test
 
 
 #### Step 5 : Start the server
