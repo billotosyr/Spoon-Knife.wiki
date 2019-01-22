@@ -33,7 +33,7 @@ _**General Notes:**_
 		export PATH=$JAVA_HOME/bin:$PATH
 		export PATH=/usr/lib/go-1.10/bin:$PATH
 		
-		_**Note:** ```java -version``` should show ```1.8.0_191```._
+		_**Note:** `java -version` should show `1.8.0_191`._
 
 
 **Other dependencies**
