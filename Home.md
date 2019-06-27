@@ -46,7 +46,8 @@ _**General Notes:**_
 		sudo zypper install autoconf automake check-devel cmake curl flex git java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkg-config snappy-devel sqlite-devel subversion tar unixODBC unixODBC-devel vim wget xinetd
 ```
 
-			In the following, if asked, choose to trust the key temporarily
+In the following, if asked, choose to trust the key temporarily
+			
 ```bash			
 		zypper addrepo https://download.opensuse.org/repositories/devel:languages:go/SLE_12_SP3/devel:languages:go.repo
 		zypper install go
