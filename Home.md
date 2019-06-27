@@ -2,7 +2,7 @@
 
 The instructions provided below specify the steps to build Couchbase version 6.0.0 on IBM z Systems for following distributions:
 
-* Ubuntu (16.04)
+* Ubuntu (16.04, 18.04), RHEL (7.3, 7.4, 7.5, 7.6), SLES (12 SP3), SLES (15)
 
 _**General Notes:**_  
 
@@ -10,30 +10,120 @@ _**General Notes:**_
 
 * _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writeable directory anywhere you'd like to place it._
 
+#### Step 10: Set up the SOURCE_ROOT environment variable
+```bash
+	export SOURCE_ROOT=/<source_root>/
+```
+
 #### Step 1 : Install the Dependencies
 
 
 *   Ubuntu (16.04) Only
+```bash
+	sudo apt-get update && sudo apt-get install autoconf automake check cmake curl flex gcc-5 git g++-5 libcurl4-openssl-dev libevent-dev libglib2.0-dev libncurses5-dev libsnappy-dev libssl-dev libtool libxml2-utils make openssl pkg-config python python-dev ruby sqlite3 subversion tar unixodbc unixodbc-dev vim wget xsltproc golang-1.10 xinetd
+	sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-5 40
+	sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-5 40
+	export PATH=/usr/lib/go-1.10/bin:$PATH
+```
 
-		sudo apt-get update && sudo apt-get install autoconf automake check cmake curl flex gcc-5 git g++-5 libcurl4-openssl-dev libevent-dev libglib2.0-dev libncurses5-dev libsnappy-dev libssl-dev libtool libxml2-utils make openssl pkg-config python python-dev ruby sqlite3 subversion tar unixodbc unixodbc-dev vim wget xsltproc golang-1.10 xinetd
-		sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-5 40
-		sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-5 40
+*   Ubuntu (18.04) Only
+```bash
+	sudo apt-get update && sudo apt-get install autoconf automake check cmake curl flex gcc-5 git g++-5 libcurl4-gnutls-dev libevent-dev libglib2.0-dev libncurses5-dev libsnappy-dev libssl1.0-dev libtool libxml2-utils make openssl pkg-config python python-dev ruby sqlite3 subversion tar unixodbc unixodbc-dev vim wget xsltproc golang-1.10 xinetd
+	sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-5 40
+	sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-5 40
+	export PATH=/usr/lib/go-1.10/bin:$PATH
+```
 
-			_**Note:** `python -V` should show `2.7.12`._
+*	RHEL (7.4, 7.5, 7.6) Only
 
-*	Ubuntu (16.04) Only
+```bash
+		sudo yum install autoconf automake bzip2 bzip2-devel check-devel cmake curl flex git java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkgconfig snappy-devel sqlite-devel subversion tar unixODBC unixODBC-devel vim wget xinetd golang gcc gcc-c++
+```
 
-		Install Java
-		cd /<source_root>/
-	    Download the Java SDK 8 Installable package for Linux on z Systems 64-bit from [here](https://developer.ibm.com/javasdk/downloads/#tab_sdk8) and use the command below to install java  
+*	SLES (12 SP4) Only
 
-	    chmod +x ibm-java-s390x-sdk-8.0-5.27.bin
-		sudo ./ibm-java-s390x-sdk-8.0-5.27.bin
-		export JAVA_HOME=<path_to_java_installation_directory>
-		export PATH=$JAVA_HOME/bin:$PATH
-		export PATH=/usr/lib/go-1.10/bin:$PATH
+```bash
+		sudo zypper install autoconf automake check-devel cmake curl flex git java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkg-config snappy-devel sqlite-devel subversion tar unixODBC unixODBC-devel vim wget xinetd
 		
-		_**Note:** `java -version` should show `1.8.0_191`._
+			In the following, if asked, choose to trust the key temporarily
+			
+		zypper addrepo https://download.opensuse.org/repositories/devel:languages:go/SLE_12_SP3/devel:languages:go.repo
+		zypper install go
+```
+
+*	SLES (15) Only
+
+```bash
+		sudo zypper install autoconf automake check-devel cmake curl flex git libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkg-config snappy-devel sqlite-devel subversion tar unixODBC unixODBC-devel vim wget
+		
+			In the following, if asked, choose to trust the key temporarily
+			
+		zypper addrepo https://download.opensuse.org/repositories/devel:languages:go/SLE_15/devel:languages:go.repo
+		zypper install go
+```
+
+*	All platforms
+		_**Note:** `python -V` should show `2.7._` 
+
+*	For RHEL (7.3, 7.4, 7.5, 7.6) and SLES 12 SP3 and SLES 15 only, install following additional dependency:
+
+			* **gcc**(5.5.0)
+
+```bash
+	cd $SOURCE_ROOT
+	wget http://ftp.gnu.org/gnu/gcc/gcc-5.5.0/gcc-5.5.0.tar.gz
+	tar -xzf gcc-5.5.0.tar.gz && cd gcc-5.5.0
+	./contrib/download_prerequisites
+	mkdir build && cd build/
+	../configure --disable-multilib --disable-checking --enable-languages=c,c++ --enable-multiarch --enable-shared --enable-threads=posix --without-included-gettext --with-system-zlib --prefix=/usr/local
+	make && sudo make install
+	mv /usr/bin/gcc /usr/bin/gcc-4.8.5
+	mv /usr/bin/g++ /usr/bin/g++-4.8.5
+	mv /usr/bin/c++ /usr/bin/c++-4.8.5
+	rm /usr/bin/cc
+	sudo update-alternatives --install /usr/bin/cc cc /usr/local/bin/gcc 40
+	sudo update-alternatives --install /usr/bin/gcc gcc /usr/local/bin/gcc 40
+	sudo update-alternatives --install /usr/bin/g++ g++ /usr/local/bin/g++ 40
+	sudo update-alternatives --install /usr/bin/c++ c++ /usr/local/bin/c++ 40
+	export CC=/usr/local/bin/s390x-ibm-linux-gnu-gcc
+	export CXX=/usr/local/bin/s390x-ibm-linux-gnu-g++
+	export LD_LIBRARY_PATH=/usr/local/lib64/:/usr/local/lib/:$LD_LIBRARY_PATH
+	sudo /sbin/ldconfig
+	gcc --version
+```
+		_**Note:** `gcc --version should show `5.5.0`._
+		
+*	Build openssl (Ubuntu 18.04 RHEL (7.3, 7.4, 7.5, 7.6), and SLES 15 only)
+
+```bash
+  cd $SOURCE_ROOT
+  wget https://ftp.openssl.org/source/old/1.0.2/openssl-1.0.2h.tar.gz
+  tar zxf openssl-1.0.2h.tar.gz
+  cd openssl-1.0.2h
+  ./config --prefix=/usr --openssldir=/etc/ssl --libdir=lib shared zlib-dynamic
+  make
+  sudo make install
+```		
+
+*	For SLES 15 only
+
+```bash
+ln -s /usr/lib/libcrypto.so.1.0.0 /usr/lib64/libcrypto.so
+ln -s /usr/lib/libssl.so.1.0.0 /usr/lib64/libssl.so
+```
+
+*   Install Java (Ubuntu 16.04, 18.04 and SLES 15 Only)
+
+		Download the Java SDK 8 Installable package for Linux on z Systems 64-bit from [here](https://developer.ibm.com/javasdk/downloads/#tab_sdk8) and use the command below to install java  
+```bash
+  cd $SOURCE_ROOT
+  chmod +x ibm-java-s390x-sdk-8.0-5.30.bin
+  sudo ./ibm-java-s390x-sdk-8.0-5./30.bin
+  export JAVA_HOME=<path_to_java_installation_directory>
+  export PATH=$JAVA_HOME/bin:$PATH
+```
+                _**Note:** `java -version` should show `1.8.0_191`._
+
 
 
 **Other dependencies**
@@ -41,42 +131,52 @@ _**General Notes:**_
 
 
 
-
-
 *	To install json, follow the steps given below:
 ```bash
-	cd /<source_root>/
+	cd $SOURCE_ROOT
 	git clone https://github.com/nlohmann/json
 	cd json
 	export PATH=$PATH:`pwd`
 ```
 
-  *	To install Boost 1.66.0 follow the steps given below:
+  *	To install Boost 1.69.0 follow the steps given below:
 ```bash
-	cd /<source_root>/
-	wget https://dl.bintray.com/boostorg/release/1.66.0/source/boost_1_66_0.tar.gz
-	tar -xvzf boost_1_66_0.tar.gz
-	sudo ln -s <source_root>/boost_1_66_0/boost /usr/include/boost
+	cd $SOURCE_ROOT
+	wget https://dl.bintray.com/boostorg/release/1.69.0/source/boost_1_69_0.tar.gz
+	tar -xvzf boost_1_69_0.tar.gz
+	sudo ln -s $SOURCE_ROOT/boost_1_69_0/boost /usr/include/boost
 ```
 
 *	To install Erlang couchbase-watson, follow the steps given below:
 
 ```bash
-	cd /<source_root>/
+	cd $SOURCE_ROOT
 	git clone https://github.com/couchbasedeps/erlang.git
 	cd erlang && git checkout couchbase-watson
 	./otp_build autoconf
 	touch lib/debugger/SKIP lib/megaco/SKIP lib/observer/SKIP lib/wx/SKIP
+```
+
+* For (Ubuntu 16.04, RHEL, and SLES Only)
+```bash
 	./configure --prefix=/usr/local --enable-smp-support --disable-hipe --disable-fp-exceptions CFLAGS="-fno-strict-aliasing -O3 -ggdb3 -DOPENSSL_NO_EC=1"
 	make -j$(cat /proc/cpuinfo | grep processor | wc -l) && sudo make install
-```	 
+```
+
+
+* For (Ubuntu 18.04 Only)
+
+```bash
+	./configure --prefix=/usr/local --enable-smp-support --disable-hipe --disable-fp-exceptions CFLAGS="-fno-strict-aliasing -O3 -ggdb3"
+	make -j$(cat /proc/cpuinfo | grep processor | wc -l) && sudo make install
+```
 
 *	To install Flatbuffers, follow the steps given below:
 
 	* Download the source code
 
 ```bash
-	cd /<source_root>/
+	cd $SOURCE_ROOT
 	git clone https://github.com/google/flatbuffers
 	cd flatbuffers && git checkout v1.5.0
 ```
@@ -91,7 +191,7 @@ _**General Notes:**_
 +#define FLATBUFFERS_LITTLEENDIAN 0
  #if !defined(FLATBUFFERS_LITTLEENDIAN)
  	#if defined(__GNUC__) || defined(__clang__)
-#ifdef __BIG_ENDIAN__
+ #ifdef __BIG_ENDIAN__
 ```
 
 	* Install Flatbuffers
@@ -105,7 +205,7 @@ _**General Notes:**_
 *	To install ICU 54.1, follow the steps given below:
 
 ```bash
-	cd /<source_root>/
+	cd $SOURCE_ROOT
 	git clone https://github.com/couchbasedeps/icu4c.git
 	cd icu4c/source && git checkout r54.1
 	./configure --prefix=/usr/local --disable-extras --disable-layout --disable-tests --disable-samples
@@ -116,7 +216,7 @@ _**General Notes:**_
 *	To install Jemalloc 4.3.1, follow the steps given below:
 
 ```bash
-	cd /<source_root>/
+	cd $SOURCE_ROOT
 	git clone https://github.com/couchbasedeps/jemalloc.git
 	cd jemalloc && git checkout 4.3.1
 	autoconf configure.ac > configure
@@ -129,23 +229,12 @@ _**General Notes:**_
 *	To install V8 5.9-couchbase libraries, follow the steps given below:
 
 ```bash
-	cd /<source_root>/
+	cd $SOURCE_ROOT
 	git clone https://github.com/couchbasedeps/v8.git
-	cd v8 && git checkout 5.9-couchbase
-```
-
-
-*	Follow the steps given below:
-```bash
 	make -j$(cat /proc/cpuinfo | grep processor | wc -l) s390x.release GYPFLAGS+="-Dcomponent=shared_library -Dv8_enable_backtrace=1 -Dv8_use_snapshot='true' -Dclang=0 -Dv8_use_external_startup_data=0 -Dv8_enable_i18n_support=0 -Dtest_isolation_mode=noop" PYTHONPATH=`pwd`/third_party/argparse-1.4.0
 	sudo cp -vR include/* /usr/local/include/
 	sudo chmod 644 /usr/local/include/libplatform/libplatform.h
 	sudo chmod 644 /usr/local/include/v8*h
-```
-
-	* For Ubuntu
-
-```bash
 	sudo cp -v out/s390x.release/lib.target/libv8*.so /usr/local/lib/
 	sudo chmod -f 755 /usr/local/lib/libv8*.so
 ```
@@ -157,7 +246,7 @@ _**General Notes:**_
 *	Download the Repo tool using cURL tool and ensure that it has execute permissions
 
 ```bash
-	cd /<source_root>/
+	cd $SOURCE_ROOT
 	curl https://storage.googleapis.com/git-repo-downloads/repo > repo
 	chmod a+x repo
 ```
@@ -167,13 +256,13 @@ _**General Notes:**_
 *	Create a directory couchbase
 
 ```bash
-	mkdir -p /<source_root>/couchbase
+	mkdir -p $SOURCE_ROOT/couchbase
 ```
 
 *	Clone the Couchbase 6.0.0 release using the the manifest file via Repo tool with the _init_ and _sync_ commands
 
 ```bash
-	cd /<source_root>/couchbase
+	cd $SOURCE_ROOT/couchbase
 	git config --global user.email your@email.addr
 	git config --global user.name  your_name
 	../repo init -u git://github.com/couchbase/manifest -m released/6.0.0.xml
@@ -182,7 +271,7 @@ _**General Notes:**_
 
 *	Edit the following files
 
-1. `/<source_root>/couchbase/tlm/CMakeLists.txt`
+1. `$SOURCE_ROOT/couchbase/tlm/CMakeLists.txt`
 
 ```diff
 @@ -73,7 +73,7 @@
@@ -205,7 +294,7 @@ _**General Notes:**_
  INCLUDE(FindCouchbaseV8)
 ```
 
-2. `/<source_root>/couchbase/forestdb/src/arch.h`
+2. `$SOURCE_ROOT/couchbase/forestdb/src/arch.h`
 
 ```diff
 @@ -330,6 +330,10 @@
@@ -221,7 +310,7 @@ _**General Notes:**_
          // mutex
 ```
 
-3. `/<source_root>/couchbase/couchstore/src/views/bin/couch_view_file_merger.cc`
+3. `$SOURCE_ROOT/couchbase/couchstore/src/views/bin/couch_view_file_merger.cc`
 
 ```diff
 @@ -37,8 +37,7 @@
@@ -236,21 +325,21 @@ _**General Notes:**_
  {
 ```
 
-4. `/<source_root>/couchbase/forestdb/utils/debug.cc`
+4. `$SOURCE_ROOT/couchbase/forestdb/utils/debug.cc`
 
 ```diff
 @@ -89,6 +89,8 @@
   ucontext_t *u = (ucontext_t *)context;
-#ifdef REG_RIP // Test if the Program Counter is 64 bits
+ #ifdef REG_RIP // Test if the Program Counter is 64 bits
   unsigned char *pc = (unsigned char *)u->uc_mcontext.gregs[REG_RIP];
 +#elif __s390x__
 +    unsigned char *pc = (unsigned char *)u->uc_mcontext.psw.addr;
-#else // 32 bit machine, PC is stored in %eip register
+ #else // 32 bit machine, PC is stored in %eip register
   unsigned char *pc = (unsigned char *)u->uc_mcontext.gregs[REG_EIP];
-#endif // REG_RIP for 64-bit machines
+ #endif // REG_RIP for 64-bit machines
 ```
 
-5. `/<source_root>/couchbase/platform/CMakeLists.txt`
+5. `$SOURCE_ROOT/couchbase/platform/CMakeLists.txt`
 
 ```diff
 @@ -187,7 +187,6 @@
@@ -263,7 +352,7 @@ _**General Notes:**_
  src/global_new_replacement.cc
 ```
 
-6. `/<source_root>/couchbase/platform/include/platform/crc32c.h`
+6. `$SOURCE_ROOT/couchbase/platform/include/platform/crc32c.h`
 
 ```diff
 @@ -39,7 +39,7 @@
@@ -276,7 +365,7 @@ _**General Notes:**_
  #endif
 ```
 
-7. `/<source_root>/couchbase/platform/src/crc32c.cc `
+7. `$SOURCE_ROOT/couchbase/platform/src/crc32c.cc `
 
 ```diff
 @@ -52,6 +52,7 @@
@@ -319,7 +408,7 @@ _**General Notes:**_
  }
 ```
 
-8. `/<source_root>/couchbase/platform/tests/CMakeLists.txt`
+8. `$SOURCE_ROOT/couchbase/platform/tests/CMakeLists.txt`
 
 ```diff
 @@ -5,7 +5,7 @@
@@ -333,7 +422,7 @@ ADD_SUBDIRECTORY(gethrtime)
 ADD_SUBDIRECTORY(gettimeofday)
 ```
 
-9. `/<source_root>/couchbase/goproj/src/github.com/couchbase/indexing/secondary/memdb/skiplist/skiplist.go `
+9. `$SOURCE_ROOT/couchbase/goproj/src/github.com/couchbase/indexing/secondary/memdb/skiplist/skiplist.go `
 
 ```diff
 @@ -74,12 +74,13 @@ func NewWithConfig(cfg Config) *Skiplist {
@@ -358,7 +447,7 @@ ADD_SUBDIRECTORY(gettimeofday)
 		}
 ```
 
-10. `/<source_root>/couchbase/kv_engine/daemon/subdocument_validators.cc`
+10. `$SOURCE_ROOT/couchbase/kv_engine/daemon/subdocument_validators.cc`
 
 ```diff
 @@ -435,7 +435,7 @@
@@ -372,7 +461,7 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
     }
 ```
 
-11.	`/<source_root>/couchbase/benchmark/src/cycleclock.h`
+11.	`$SOURCE_ROOT/couchbase/benchmark/src/cycleclock.h`
 
 ```diff
 @@ -82,6 +82,11 @@
@@ -389,7 +478,7 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
    int64_t tbl, tbu0, tbu1;
 ```
 
-12. `/<source_root>/couchbase/platform/include/platform/cacheline_padded.h`
+12. `$SOURCE_ROOT/couchbase/platform/include/platform/cacheline_padded.h`
 
 ```diff
 @@ -20,7 +20,7 @@
@@ -402,7 +491,7 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
  namespace cb {
 ```
 
-13. `/<source_root>/couchbase/kv_engine/engines/ep/src/ep_engine.cc`
+13. `$SOURCE_ROOT/couchbase/kv_engine/engines/ep/src/ep_engine.cc`
 
 ```diff
 @@ -4353,7 +4353,7 @@
@@ -416,22 +505,23 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
          ENGINE_ERROR_CODE rv = kvBucket->getKeyStats(
 ```
 
-14. `/<source_root>/couchbase/tlm/cmake/Modules/FindCouchbaseNlohmannJson.cmake`
+14. `$SOURCE_ROOT/couchbase/tlm/cmake/Modules/FindCouchbaseNlohmannJson.cmake`
   In the following, substitute the actual directory for <source_root>
 ```diff
 @@ -3,7 +3,7 @@
-#
-#  NLOHMANN_JSON_INCLUDE_DIR
+ #
+ #  NLOHMANN_JSON_INCLUDE_DIR
 
 -SET(_nhlomann_json_exploded ${CMAKE_BINARY_DIR}/tlm/deps/json.exploded)
 +SET(_nhlomann_json_exploded <source_root>/json/)
 ```
-15. `/source_root/couchbase/kv_engine/engines/ep/src/tagged_ptr.h`
+
+15. `$SOURCE_ROOT/couchbase/kv_engine/engines/ep/src/tagged_ptr.h`
 
 ```diff
 @@ -19,7 +19,7 @@
 
-#include <memory>
+ #include <memory>
 
 -#if !__x86_64__ && !_M_X64
 +#if !__x86_64__ && !_M_X64 && !__s390x__
@@ -439,7 +529,7 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
  #endif
  ```
 
-16. `/<source_root>/couchbasetlm/cmake/Modules/CBDownloadDeps.cmake`
+16. `$SOURCE_ROOT/couchbase/tlm/cmake/Modules/CBDownloadDeps.cmake`
 
 ```diff
 @@ -269,11 +269,7 @@
@@ -456,8 +546,7 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
     IF (NOT EXISTS "${_cachefile}")
 ```
 
-*	Edit the following file for Ubuntu (16.04 and 18.04) only
-1. `/<source_root>/couchbase/kv_engine/engines/ep/tests/ep_testsuite_xdcr.cc`
+1. `$SOURCE_ROOT/couchbase/kv_engine/engines/ep/tests/ep_testsuite_xdcr.cc`
 ```diff
 @@ -2384,7 +2384,7 @@
      itemMeta.flags = 0xdeadbeef;
@@ -469,8 +558,8 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
      int force = 0;
 ```
 
-*	Edit the following file for Ubuntu 16.04 only
-1. `/<source_root>/couchbase/tlm/cmake/Modules/FindCouchbaseLibevent.cmake`
+*	Edit the following file for Ubuntu 16.04 and 18.04 only
+1. `$SOURCE_ROOT/couchbase/tlm/cmake/Modules/FindCouchbaseLibevent.cmake`
 ```diff
 @@ -45,8 +44,11 @@ macro(get_directory _dirname filename)
 			 get_filename_component(${_dirname} ${resolved} DIRECTORY)
@@ -487,7 +576,7 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
 *	Replace Boltdb package
 
 ```bash
-	cd <source_root>/couchbase/godeps/src/github.com/
+	cd $SOURCE_ROOT/couchbase/godeps/src/github.com/
 	mv boltdb boltdb_ORIG
 	mkdir boltdb
 	cd boltdb
@@ -499,31 +588,83 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
 *	Add the  s390x crc32 support to the source code.
 
 ```bash
-	cd /<source_root>/
+	cd $SOURCE_ROOT
 	git clone https://github.com/linux-on-ibm-z/crc32-s390x
 	cd crc32-s390x
 	export CC=/usr/bin/gcc
+```
+
+*	Change the following file (SLES 12 SP3, SLES 15 only)
+
+`$SOURCE_ROOT/crc32-s390x/Makefile`
+
+
+```diff
+@@ -1,4 +1,4 @@
+-f
++CFLAGS=-Icrc32-vpmsum -march=z13
+ 
+ CRC32_POLY=0x04C11DB7
+ CRC32C_POLY=0x1EDC6F41
+@@ -22,10 +22,10 @@
+ all: $(PROGS)
+ 
+ crc32be-vx.o: crc32be-vx.S
+-	$(CC) -c crc32be-vx.S
++	$(CC) -march=z13 -c crc32be-vx.S
+ 
+ crc32le-vx.o: crc32le-vx.S
+-	$(CC) -c crc32le-vx.S
++	$(CC) -march=z13 -c crc32le-vx.S
+
+
+ libcrc32_s390x.a: crc32-s390x.o crc32be-vx.o crc32le-vx.o
+ 	ar rcs $@ $^ 
+```
+
+*	For all platforms
+
+```bash
 	make && sudo cp crc32-s390x.h /usr/local/include/
+```
+
+	* For RHEL
+
+```
+	sudo cp libcrc32_s390x.a /usr/local/lib64/
 ```
 
 	* For Ubuntu
 
-```bash
+```
 	sudo cp libcrc32_s390x.a /usr/local/lib/
+```
+
+	* For SLES
+
+```
+	sudo cp libcrc32_s390x.a /usr/local/lib/
+	sudo cp libcrc32_s390x.a /usr/local/lib64/
 ```
 
 *    Replace sys package
 
 ```bash
-cd <source_root>/couchbase/godeps/src/golang.org/x/
+cd $SOURCE_ROOT/couchbase/godeps/src/golang.org/x/
 mv sys sys_ORIG
 git clone https://github.com/golang/sys.git
 ```
 
-*	Set environment variables
+*	Set environment variable
 
 ```bash
 	export CB_MULTI_GO=0
+```
+
+*	Set environment variable (SLES 15 only)
+
+```bash
+	export LD_LIBRARY_PATH=/usr/lib:/usr/local/lib:/usr/lib64:$LD_LIBRARY_PATH
 ```
 
 *	Install go tool yacc
@@ -533,26 +674,73 @@ git clone https://github.com/golang/sys.git
 	go get -u golang.org/x/tools/cmd/goyacc
 ```
 
-    *  Ubuntu
+	*  RHEL
+	
 ```bash
-	sudo cp $HOME/go/bin/goyacc /usr/lib/go-1.10/pkg/tool/linux_s390x/      
-	sudo chown root:root /usr/lib/go-1.10/pkg/tool/linux_s390x/goyacc      
-	sudo chmod -f 755 /usr/lib/go-1.10/pkg/tool/linux_s390x/goyacc         
+	sudo ln -s $GOPATH/bin/goyacc /usr/local/go/pkg/tool/linux_s390x/
+	sudo ln -sf /usr/local/go/pkg/tool/linux_s390x/goyacc /usr/local/go/pkg/tool/linux_s390x/yacc
+	sudo chmod -f 755 /usr/local/go/pkg/tool/linux_s390x/goyacc          
+```
+   *  Ubuntu
+   
+```bash
+	sudo cp $HOME/go/bin/goyacc /usr/lib/go-1.10/pkg/tool/linux_s390x/
+	sudo chown root:root /usr/lib/go-1.10/pkg/tool/linux_s390x/goyacc
+	sudo chmod -f 755 /usr/lib/go-1.10/pkg/tool/linux_s390x/goyacc
 	sudo ln -sf /usr/lib/go-1.10/pkg/tool/linux_s390x/goyacc /usr/lib/go-1.10/pkg/tool/linux_s390x/yacc
+```
+
+   *  SLES
+   
+```bash 
+   sudo cp $HOME/go/bin/goyacc  /usr/lib64/go/1.11/pkg/tool/linux_s390x/
+   sudo chown root:root  /usr/lib64/go/1.11/pkg/tool/linux_s390x/goyacc
+   sudo chmod -f 755  /usr/lib64/go/1.11/pkg/tool/linux_s390x/goyacc
+   sudo ln -sf /usr/lib64/go/1.11/pkg/tool/linux_s390x/goyacc /usr/lib64/go/1.11/pkg/tool/linux_s390x/yacc
+```
+
+
+*	Change the following files (SLES 15 only):
+
+1. `$SOURCE_ROOT/couchbase/kv_engine/testsuite/breakdancer/engine_test.py`
+
+```diff
+@@ -185,7 +185,7 @@
+     static engine_test_t tests[]  = {
+ 
+ """ % fname)
+-        for seq in sorted(seq):
++        for seq in seq:
+             writer.write('        TEST_CASE("%s",\n         %s,\n         test_setup, teardown, NULL, NULL, NULL),\n' % (
+                     ', '.join(a.name for a in seq),
+                     self.testName(seq)))
+```
+
+2. `$SOURCE_ROOT/couchbase/kv_engine/testsuite/breakdancer/breakdancer.py`
+
+```diff
+@@ -90,7 +90,7 @@
+                                                   duplicates))
+     tests = set(itertools.permutations(instances, length))
+     driver.preSuite(tests)
+-    for seq in sorted(tests):
++    for seq in tests:
+         state = driver.newState()
+         driver.startSequence(seq)
+         for a in seq:
 ```
 
 *	Run the make command and start the building procedure
 
 ```bash
-	cd /<source_root>/couchbase/
+	cd $SOURCE_ROOT/couchbase/
 	make
 ```		
-
 
 *	Run the test cases using ctest tool
 
 ```bash
-	cd /<source_root>/couchbase/build/
+	cd $SOURCE_ROOT/couchbase/build/
 	ctest
 ```    
 	***Note**:
@@ -571,7 +759,7 @@ git clone https://github.com/golang/sys.git
 
 *	Use the below command to start Couchbase Server
 
-		/<source_root>/couchbase/install/bin/couchbase-server -- -noinput &
+		$SOURCE_ROOT/couchbase/install/bin/couchbase-server -- -noinput &
 
 	You can view the Couchbase UI at   `http://hostname:8091`           
 
