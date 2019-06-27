@@ -2,7 +2,7 @@
 
 The instructions provided below specify the steps to build Couchbase version 6.0.0 on IBM z Systems for following distributions:
 
-* Ubuntu (16.04, 18.04), RHEL (7.3, 7.4, 7.5, 7.6), SLES (12 SP3), SLES (15)
+* Ubuntu (16.04, 18.04), RHEL (7.4, 7.5, 7.6), SLES (12 SP4), SLES (15)
 
 _**General Notes:**_  
 
@@ -66,7 +66,7 @@ In the following, if asked, choose to trust the key temporarily
 *	All platforms
 		_**Note:** `python -V` should show `2.7._` 
 
-*	For RHEL (7.3, 7.4, 7.5, 7.6) and SLES 12 SP3 and SLES 15 only, install following additional dependency:
+*	For RHEL (7.4, 7.5, 7.6) and SLES 12 SP4 and SLES 15 only, install following additional dependency:
 
 			* **gcc**(5.5.0)
 
@@ -94,7 +94,7 @@ In the following, if asked, choose to trust the key temporarily
 ```
 		_**Note:** `gcc --version should show `5.5.0`._
 		
-*	Build openssl (Ubuntu 18.04 RHEL (7.3, 7.4, 7.5, 7.6), and SLES 15 only)
+*	Build openssl (Ubuntu 18.04 RHEL (7.4, 7.5, 7.6), and SLES 15 only)
 
 ```bash
   cd $SOURCE_ROOT
@@ -595,7 +595,7 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
 	export CC=/usr/bin/gcc
 ```
 
-*	Change the following file (SLES 12 SP3, SLES 15 only)
+*	Change the following file (SLES 12 SP4, SLES 15 only)
 
 `$SOURCE_ROOT/crc32-s390x/Makefile`
 
