@@ -102,16 +102,27 @@ In the following, if asked, choose to trust the key temporarily
   tar zxf openssl-1.0.2h.tar.gz
   cd openssl-1.0.2h
   ./config --prefix=/usr --openssldir=/etc/ssl --libdir=lib shared zlib-dynamic
-  make
-  sudo make install
+  make && sudo make install
 ```		
 
 *	For SLES 15 only
 
 ```bash
-ln -s /usr/lib/libcrypto.so.1.0.0 /usr/lib64/libcrypto.so
-ln -s /usr/lib/libssl.so.1.0.0 /usr/lib64/libssl.so
+  ln -s /usr/lib/libcrypto.so.1.0.0 /usr/lib64/libcrypto.so
+  ln -s /usr/lib/libssl.so.1.0.0 /usr/lib64/libssl.so
 ```
+
+*	Update cmake (RHEL 7.4, 7.5, 7.6 Only)
+
+```bash
+  cd $SOURCE_ROOT
+  wget https://github.com/Kitware/CMake/releases/download/v3.14.5/cmake-3.14.5.tar.gz
+  tar -xvf cmake-3.14.5.tar.gz
+  cd cmake-3.14.5
+  ./bootstrap
+  make && sudo make install
+```bash
+
 
 *   Install Java (Ubuntu 16.04, 18.04 and SLES 15 Only)
 
@@ -232,6 +243,8 @@ ln -s /usr/lib/libssl.so.1.0.0 /usr/lib64/libssl.so
 ```bash
 	cd $SOURCE_ROOT
 	git clone https://github.com/couchbasedeps/v8.git
+	cd v8
+	git checkout 5.9-couchbase
 	make -j$(cat /proc/cpuinfo | grep processor | wc -l) s390x.release GYPFLAGS+="-Dcomponent=shared_library -Dv8_enable_backtrace=1 -Dv8_use_snapshot='true' -Dclang=0 -Dv8_use_external_startup_data=0 -Dv8_enable_i18n_support=0 -Dtest_isolation_mode=noop" PYTHONPATH=`pwd`/third_party/argparse-1.4.0
 	sudo cp -vR include/* /usr/local/include/
 	sudo chmod 644 /usr/local/include/libplatform/libplatform.h
@@ -547,7 +560,7 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
     IF (NOT EXISTS "${_cachefile}")
 ```
 
-1. `$SOURCE_ROOT/couchbase/kv_engine/engines/ep/tests/ep_testsuite_xdcr.cc`
+17. `$SOURCE_ROOT/couchbase/kv_engine/engines/ep/tests/ep_testsuite_xdcr.cc`
 ```diff
 @@ -2384,7 +2384,7 @@
      itemMeta.flags = 0xdeadbeef;
@@ -557,6 +570,31 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
 +    std::vector<char> junkMeta = {char(-2),char(-1),2,3};
 
      int force = 0;
+```
+
+18. `$SOURCE_ROOT/couchbase/platform/include/platform/n_byte_integer.h`
+```diff
+@@ -98,12 +98,20 @@
+     /// @return the current value as a uint64_t
+     uint64_t load() const {
+         uint64_t value = 0;
++#if __s390x__
++	std::copy_n(counter.begin(), N, ((8-N)+reinterpret_cast<uint8_t*>(&value)));
++#else
+         std::copy_n(counter.begin(), N, reinterpret_cast<uint8_t*>(&value));
++#endif
+         return value;
+     }
+ 
+     void store(uint64_t value) {
++#if __s390x__
++        std::copy_n((reinterpret_cast<uint8_t*>(&value)+(8-N)), N, counter.begin());
++#else
+         std::copy_n(reinterpret_cast<uint8_t*>(&value), N, counter.begin());
++#endif
+     }
+ 
+     /// The current value of the n-byte integer
 ```
 
 *	Edit the following file for Ubuntu 16.04 and 18.04 only
@@ -590,19 +628,19 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
 
 ```bash
 	cd $SOURCE_ROOT
-	git clone https://github.com/linux-on-ibm-z/crc32-s390x
+	git clone https://github.com/linux-on-ibm-z/crc32-s390x.git
 	cd crc32-s390x
 	export CC=/usr/bin/gcc
 ```
 
-*	Change the following file (SLES 12 SP4, SLES 15 only)
+*	Change the following file (SLES 12 SP4, SLES 15, RHEL only)
 
 `$SOURCE_ROOT/crc32-s390x/Makefile`
 
 
 ```diff
 @@ -1,4 +1,4 @@
--f
+-CFLAGS=-Icrc32-vpmsum
 +CFLAGS=-Icrc32-vpmsum -march=z13
  
  CRC32_POLY=0x04C11DB7
@@ -668,6 +706,13 @@ git clone https://github.com/golang/sys.git
 	export LD_LIBRARY_PATH=/usr/lib:/usr/local/lib:/usr/lib64:$LD_LIBRARY_PATH
 ```
 
+*	Set environment variable (Ubuntu only)
+
+```bash
+	export LD_LIBRARY_PATH=/usr/local/lib64/:/usr/lib:/usr/lib64:/usr/local/lib/
+	export LD_LIBRARY_PATH=$SOURCE_ROOT/couchbase/build/kv_engine:$LD_LIBRARY_PATH
+```
+
 *	Install go tool yacc
 
 ```bash
@@ -678,9 +723,9 @@ git clone https://github.com/golang/sys.git
 	*  RHEL
 	
 ```bash
-	sudo ln -s $GOPATH/bin/goyacc /usr/local/go/pkg/tool/linux_s390x/
-	sudo ln -sf /usr/local/go/pkg/tool/linux_s390x/goyacc /usr/local/go/pkg/tool/linux_s390x/yacc
-	sudo chmod -f 755 /usr/local/go/pkg/tool/linux_s390x/goyacc          
+	sudo ln -s $GOPATH/bin/goyacc /usr/lib/golang/pkg/tool/linux_s390x/
+	sudo ln -sf /usr/lib/golang/pkg/tool/linux_s390x/goyacc /usr/lib/golang/pkg/tool/linux_s390x/yacc
+	sudo chmod -f 755 /usr/lib/golang/pkg/tool/linux_s390x/goyacc
 ```
    *  Ubuntu
    
