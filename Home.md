@@ -37,30 +37,30 @@ _**General Notes:**_
 *	RHEL (7.4, 7.5, 7.6) Only
 
 ```bash
-		sudo yum install autoconf automake bzip2 bzip2-devel check-devel cmake curl flex git java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkgconfig snappy-devel sqlite-devel subversion tar unixODBC unixODBC-devel vim wget xinetd golang gcc gcc-c++
+		sudo yum install autoconf automake bzip2 bzip2-devel check check-devel cmake curl flex git java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkgconfig snappy-devel sqlite-devel subversion tar unixODBC unixODBC-devel vim wget xinetd golang gcc gcc-c++
 ```
 
 *	SLES (12 SP4) Only
 
 ```bash
-		sudo zypper install autoconf automake check-devel cmake curl flex git java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkg-config snappy-devel sqlite-devel subversion tar unixODBC unixODBC-devel vim wget xinetd
+		sudo zypper install autoconf automake cmake curl flex git-core java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkg-config snappy-devel sqlite-devel subversion tar unixODBC unixODBC-devel vim wget xinetd gcc gcc-c++
 
 
 In the following, if asked, choose to trust the key temporarily
 					
-		zypper addrepo https://download.opensuse.org/repositories/devel:languages:go/SLE_12_SP3/devel:languages:go.repo
-		zypper install go
+		sudo zypper addrepo https://download.opensuse.org/repositories/devel:languages:go/SLE_12_SP3/devel:languages:go.repo
+		sudo zypper install go
 ```
 
 *	SLES (15) Only
 
 ```bash
-		sudo zypper install autoconf automake check-devel cmake curl flex git libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkg-config snappy-devel sqlite-devel subversion tar unixODBC unixODBC-devel vim wget
+		sudo zypper install autoconf automake cmake curl flex git-core libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkg-config snappy-devel sqlite-devel subversion tar unixODBC unixODBC-devel vim wget gcc gcc-c++
 		
 In the following, if asked, choose to trust the key temporarily
 			
-		zypper addrepo https://download.opensuse.org/repositories/devel:languages:go/SLE_15/devel:languages:go.repo
-		zypper install go
+		sudo zypper addrepo https://download.opensuse.org/repositories/devel:languages:go/SLE_15/devel:languages:go.repo
+		sudo zypper install go
 ```
 
 *	All platforms
