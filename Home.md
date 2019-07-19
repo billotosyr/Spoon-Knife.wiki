@@ -152,7 +152,7 @@ In the following, if asked, choose to trust the key temporarily
   cd cmake-3.14.5
   ./bootstrap
   make && sudo make install
-```bash
+```
 
 				_**Note:** `you may need to log out of your shell and log back in to see the cmake update. Be sure to re-set anyenvironment variables if you do this`._
 
@@ -160,7 +160,8 @@ In the following, if asked, choose to trust the key temporarily
 
 		Download the Java SDK 8 Installable package for Linux on z Systems 64-bit from here
 		(https://developer.ibm.com/javasdk/downloads/sdk8/)
-		and use the command below to install java  
+		and use the command below to install java
+		
 ```bash
   cd $SOURCE_ROOT
   chmod +x ibm-java-s390x-sdk-8.0-5.36.bin
@@ -168,6 +169,7 @@ In the following, if asked, choose to trust the key temporarily
   export JAVA_HOME=<path_to_java_installation_directory>
   export PATH=$JAVA_HOME/bin:$PATH
 ```
+
                 _**Note:** `java -version` should show `1.8.0_211`._
 
 
