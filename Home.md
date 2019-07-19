@@ -158,8 +158,8 @@ In the following, if asked, choose to trust the key temporarily
 
 *   Install Java (Ubuntu 16.04, 18.04 and SLES 15 Only)
 
-		Download the Java SDK 8 Installable package for Linux on z Systems 64-bit from 
-		[here](https://developer.ibm.com/javasdk/downloads/#tab_sdk8) 
+		Download the Java SDK 8 Installable package for Linux on z Systems 64-bit from here
+		(https://developer.ibm.com/javasdk/downloads/sdk8/)
 		and use the command below to install java  
 ```bash
   cd $SOURCE_ROOT
