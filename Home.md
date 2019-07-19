@@ -2,7 +2,7 @@
 
 The instructions provided below specify the steps to build Couchbase version 6.0.0 on IBM z Systems for following distributions:
 
-* Ubuntu (16.04, 18.04), RHEL (7.4, 7.5, 7.6), SLES (12 SP4), SLES (15)
+* Ubuntu (16.04, 18.04), RHEL (7.5, 7.6), SLES (12 SP4), SLES (15)
 
 _**General Notes:**_  
 
@@ -34,16 +34,20 @@ _**General Notes:**_
 	export PATH=/usr/lib/go-1.10/bin:$PATH
 ```
 
-*	RHEL (7.4, 7.5, 7.6) Only
+
+*	RHEL (7.5, 7.6) Only
+
 
 ```bash
-		sudo yum install autoconf automake bzip2 bzip2-devel check check-devel cmake curl flex git java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkgconfig snappy-devel sqlite-devel subversion tar unixODBC unixODBC-devel vim wget xinetd golang gcc gcc-c++
+		export LD_LIBRARY_PATH=/usr/local/lib64/:/usr/lib64:/usr/local/lib/:/usr/lib/
+		sudo yum install autoconf automake bzip2 bzip2-devel check check-devel cmake curl flex git java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkgconfig python python-devel ruby ruby-devel snappy-devel sqlite-devel subversion tar unixODBC unixODBC-devel vim wget xinetd golang gcc gcc-c++
 ```
 
 *	SLES (12 SP4) Only
 
 ```bash
-		sudo zypper install autoconf automake cmake curl flex git-core java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkg-config snappy-devel sqlite-devel subversion tar unixODBC unixODBC-devel vim wget xinetd gcc gcc-c++
+		export LD_LIBRARY_PATH=/usr/lib64:/usr/local/lib64:/usr/local/lib/:/usr/lib/
+		sudo zypper install autoconf automake cmake curl flex git-core java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkg-config snappy-devel sqlite-devel python ruby subversion tar unixODBC unixODBC-devel vim wget xinetd gcc gcc-c++
 
 
 In the following, if asked, choose to trust the key temporarily
@@ -55,7 +59,8 @@ In the following, if asked, choose to trust the key temporarily
 *	SLES (15) Only
 
 ```bash
-		sudo zypper install autoconf automake cmake curl flex git-core libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkg-config snappy-devel sqlite-devel subversion tar unixODBC unixODBC-devel vim wget gcc gcc-c++
+		export LD_LIBRARY_PATH=/usr/lib64:/usr/local/lib64:/usr/local/lib/:/usr/lib/
+		sudo zypper install autoconf automake cmake curl flex git-core libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkg-config snappy-devel sqlite3-devel subversion python python-devel ruby ruby-devel tar unixODBC unixODBC-devel vim wget gcc gcc-c++
 		
 In the following, if asked, choose to trust the key temporarily
 			
@@ -63,10 +68,23 @@ In the following, if asked, choose to trust the key temporarily
 		sudo zypper install go
 ```
 
+*	SLES (15) only, install following additional dependency:
+
+```bash
+		wget https://github.com/libcheck/check/releases/download/0.12.0/check-0.12.0.tar.gz
+		tar -xvf check-0.12.0.tar.gz
+		autoreconf --install
+		./configure
+		make
+		make check
+		sudo make install
+		sudo ldconfig
+```
+
 *	All platforms
 		_**Note:** `python -V` should show `2.7._` 
 
-*	For RHEL (7.4, 7.5, 7.6) and SLES 12 SP4 and SLES 15 only, install following additional dependency:
+*	For RHEL (7.5, 7.6) and SLES 12 SP4 and SLES 15 only, install following additional dependency:
 
 			* **gcc**(5.5.0)
 
@@ -78,23 +96,36 @@ In the following, if asked, choose to trust the key temporarily
 	mkdir build && cd build/
 	../configure --disable-multilib --disable-checking --enable-languages=c,c++ --enable-multiarch --enable-shared --enable-threads=posix --without-included-gettext --with-system-zlib --prefix=/usr/local
 	make && sudo make install
+```
+	*	For RHEL (7.5, 7.6) and SLES 12 SP4 and only
+```bash
 	mv /usr/bin/gcc /usr/bin/gcc-4.8.5
 	mv /usr/bin/g++ /usr/bin/g++-4.8.5
 	mv /usr/bin/c++ /usr/bin/c++-4.8.5
 	rm /usr/bin/cc
+```
+	*	For SLES 15 only
+```bash
+	rm /usr/bin/gcc
+	rm /usr/bin/g++
+	rm /usr/bin/c++
+	rm /usr/bin/cc
+```
+	*	For RHEL (7.5, 7.6) and SLES 12 SP4 and SLES 15 only
+```bash
 	sudo update-alternatives --install /usr/bin/cc cc /usr/local/bin/gcc 40
 	sudo update-alternatives --install /usr/bin/gcc gcc /usr/local/bin/gcc 40
 	sudo update-alternatives --install /usr/bin/g++ g++ /usr/local/bin/g++ 40
 	sudo update-alternatives --install /usr/bin/c++ c++ /usr/local/bin/c++ 40
 	export CC=/usr/local/bin/s390x-ibm-linux-gnu-gcc
 	export CXX=/usr/local/bin/s390x-ibm-linux-gnu-g++
-	export LD_LIBRARY_PATH=/usr/local/lib64/:/usr/local/lib/:$LD_LIBRARY_PATH
 	sudo /sbin/ldconfig
 	gcc --version
 ```
 		_**Note:** `gcc --version should show `5.5.0`._
-		
-*	Build openssl (Ubuntu 18.04 RHEL (7.4, 7.5, 7.6), and SLES 15 only)
+
+
+*	Build openssl (Ubuntu 18.04 RHEL (7.5, 7.6), and SLES 15 only)
 
 ```bash
   cd $SOURCE_ROOT
@@ -112,7 +143,7 @@ In the following, if asked, choose to trust the key temporarily
   ln -s /usr/lib/libssl.so.1.0.0 /usr/lib64/libssl.so
 ```
 
-*	Update cmake (RHEL 7.4, 7.5, 7.6 Only)
+*	Update cmake (RHEL 7.5, 7.6 Only)
 
 ```bash
   cd $SOURCE_ROOT
@@ -123,18 +154,21 @@ In the following, if asked, choose to trust the key temporarily
   make && sudo make install
 ```bash
 
+				_**Note:** `you may need to log out of your shell and log back in to see the cmake update. Be sure to re-set anyenvironment variables if you do this`._
 
 *   Install Java (Ubuntu 16.04, 18.04 and SLES 15 Only)
 
-		Download the Java SDK 8 Installable package for Linux on z Systems 64-bit from [here](https://developer.ibm.com/javasdk/downloads/#tab_sdk8) and use the command below to install java  
+		Download the Java SDK 8 Installable package for Linux on z Systems 64-bit from 
+		[here](https://developer.ibm.com/javasdk/downloads/#tab_sdk8) 
+		and use the command below to install java  
 ```bash
   cd $SOURCE_ROOT
-  chmod +x ibm-java-s390x-sdk-8.0-5.30.bin
-  sudo ./ibm-java-s390x-sdk-8.0-5./30.bin
+  chmod +x ibm-java-s390x-sdk-8.0-5.36.bin
+  sudo ./ibm-java-s390x-sdk-8.0-5.36.bin
   export JAVA_HOME=<path_to_java_installation_directory>
   export PATH=$JAVA_HOME/bin:$PATH
 ```
-                _**Note:** `java -version` should show `1.8.0_191`._
+                _**Note:** `java -version` should show `1.8.0_211`._
 
 
 
@@ -597,6 +631,167 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
      /// The current value of the n-byte integer
 ```
 
+19. `$SOURCE_ROOT/couchbase/couchstore/tests/views/index_headers.cc`
+```diff
+@@ -343,7 +343,7 @@
+     size_t header_bin2_size = 0;
+     char *header_bin3 = NULL;
+     size_t header_bin3_size = 0;
+-
++#if !__s390x__
+     unsigned char header_bin[] = {
+         5,226,251,160,170,107,207,39,248,218,139,62,137,58,95,46,204,10,12,1,0,64,0,
+         254,1,0,218,1,0,0,136,5,1,4,0,136,254,127,0,218,127,0,8,0,83,119,9,1,254,128,
+@@ -361,7 +361,28 @@
+         0,254,154,0,46,154,0,112,1,0,4,0,5,0,10,0,60,0,62,0,2,0,11,0,15,0,2,0,58,0,
+         61,0,2,0,15,0,58,105,173,44,0,0,4,197,0,63,0,0,0,0,4,197
+     };
+-
++#else
++    unsigned char header_bin[] = {
++        5,226,251,160,170,107,207,39,248,218,139,62,137,58,95,46,204,10,12,1,0,64,0,
++        254,1,0,218,1,0,0,136,5,1,4,0,136,254,127,0,218,127,0,8,0,83,119,9,1,254,128,
++        0,222,128,0,0,36,5,121,20,136,0,0,58,0,1,1,11,12,4,197,0,2,13,8,0,3,13,
++        8,0,4,13,8,0,5,13,8,0,6,13,8,0,7,13,8,0,8,13,8,0,9,13,8,0,10,
++        13,8,0,12,13,8,0,13,13,8,0,14,13,8,0,16,13,8,0,17,13,8,0,18,
++        13,8,0,19,13,8,0,20,13,8,0,21,13,8,0,22,13,8,0,23,13,8,0,24,
++        13,8,0,25,13,8,0,26,13,8,0,27,13,8,0,28,13,8,0,29,13,8,0,30,
++        13,8,0,31,13,8,0,32,13,8,0,33,13,8,0,34,13,8,0,35,13,8,37,19,
++        12,4,197,0,37,13,16,0,38,13,8,0,39,13,8,0,40,13,8,0,41,13,8,0,
++        42,13,8,0,43,13,8,0,44,13,8,0,45,13,8,0,46,13,8,0,47,13,8,0,
++        48,13,8,0,49,13,8,0,50,13,8,0,51,13,8,0,52,13,8,0,53,13,8,0,
++        54,13,8,0,55,13,8,0,56,13,8,0,57,13,8,0,59,13,8,0,60,13,8,0,
++        62,13,8,64,145,0,0,0,24,174,99,0,0,0,19,159,140,0,0,1,49,254,101,3,
++        226,101,3,0,255,13,1,32,2,0,152,0,0,0,44,71,93,1,148,4,152,106,254,148,
++        0,254,148,0,5,148,24,0,5,55,56,49,52,52,5,154,8,63,200,207,1,154,4,129,
++        243,254,154,0,254,154,0,46,154,0,112,1,0,4,0,5,0,10,0,60,0,62,0,2,
++        0,11,0,15,0,2,0,58,0,61,0,2,0,15,0,58,105,173,44,0,0,4,197,0,
++        63,0,0,0,0,4,197
++    };
++#endif
+     fprintf(stderr, "Decoding an index header v1...\n");
+     header = test_index_header_decoding_v1((const char*)header_bin, sizeof(header_bin));
+ 
+@@ -395,7 +416,7 @@
+     size_t header_bin2_size = 0;
+     char *header_bin3 = NULL;
+     size_t header_bin3_size = 0;
+-
++#if !__s390x__
+     unsigned char header_bin[] = {
+         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,237,14,12,2,0,32,0,254,1,0,234,1,0,12,1,32,0,
+         24,254,127,0,234,127,0,16,0,144,0,64,34,254,128,0,238,128,0,12,0,0,32,4,61,
+@@ -421,7 +442,38 @@
+         92,62,36,0,0,27,58,36,0,129,120,62,36,0,0,28,54,36,0,133,148,62,36,0,0,29,58,
+         36,0,129,176,62,36,0,0,30,58,36,0,129,204,62,36,0,0,31,58,36,0,0,193
+     };
+-
++#else
++    unsigned char header_bin[] = {
++        0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,237,14,12,2,0,32,0,254,
++        1,0,234,1,0,12,1,32,0,24,254,127,0,234,127,0,16,0,144,0,64,34,254,128,
++        0,238,128,0,12,0,0,32,4,61,130,0,1,5,140,8,1,0,2,5,8,8,4,0,
++        3,5,8,8,9,0,4,5,8,8,16,0,5,5,8,8,25,0,6,5,8,8,36,0,
++        7,5,8,8,49,0,8,5,8,8,64,0,9,5,8,8,81,0,10,5,8,8,100,0,
++        11,5,8,8,121,0,12,5,8,8,144,0,13,5,8,8,169,0,14,5,8,8,196,0,
++        15,5,8,8,225,0,16,1,8,12,1,0,0,17,5,8,8,33,0,18,5,8,8,68,
++        0,19,5,8,8,105,0,20,5,8,8,144,0,21,5,8,8,185,0,22,5,8,8,228,
++        0,23,1,8,4,2,17,41,196,12,2,64,0,25,5,16,8,113,0,26,5,8,8,164,
++        0,27,5,8,8,217,0,28,1,8,12,3,16,0,29,5,8,8,73,0,30,5,8,8,
++        132,0,31,5,8,0,193,9,112,4,0,123,1,14,32,2,55,114,101,100,118,97,108,2,
++        9,125,4,9,41,1,21,4,3,21,9,21,0,50,9,21,4,13,128,1,21,4,34,197,
++        9,21,52,51,0,0,1,0,5,0,2,0,14,0,28,0,1,37,62,16,1,0,28,0,
++        2,53,62,17,102,65,234,32,2,97,117,117,105,100,49,50,51,1,66,1,1,28,97,110,
++        111,116,104,101,114,49,1,12,5,1,0,1,66,36,0,0,1,58,36,0,33,160,62,72,
++        0,0,2,58,36,0,33,188,62,36,0,0,3,58,36,0,33,216,62,36,0,0,4,58,
++        36,0,33,244,62,36,0,0,5,58,36,0,65,16,62,36,0,0,6,58,36,0,65,44,
++        62,36,0,0,7,58,36,0,65,72,62,36,0,0,8,58,36,0,65,100,62,36,0,0,
++        9,58,36,0,65,128,62,36,0,0,10,58,36,0,65,156,62,36,0,0,11,58,36,0,
++        8,121,0,12,66,36,0,0,12,58,36,0,65,212,62,72,0,0,13,58,36,0,65,240,
++        62,36,0,0,14,58,36,0,8,196,0,15,66,36,0,0,15,58,36,0,97,40,62,72,
++        0,0,16,54,36,0,101,68,62,36,0,0,17,58,36,0,97,96,62,36,0,0,18,58,
++        36,0,97,124,62,36,0,0,19,58,36,0,97,152,62,36,0,0,20,58,36,0,97,180,
++        62,36,0,0,21,58,36,0,97,208,62,36,0,0,22,58,36,0,8,228,0,23,66,36,
++        0,0,23,54,36,0,0,2,129,8,62,72,0,0,24,58,36,0,129,36,62,36,0,0,
++        25,58,36,0,129,64,62,36,0,0,26,58,36,0,129,92,62,36,0,0,27,58,36,0,
++        129,120,62,36,0,0,28,54,36,0,133,148,62,36,0,0,29,58,36,0,129,176,62,36,
++        0,0,30,58,36,0,129,204,62,36,0,0,31,58,36,0,0,193
++    };
++#endif
+     fprintf(stderr, "Decoding an index header v2...\n");
+     header = test_index_header_decoding_v2(
+         (const char*)header_bin, sizeof(header_bin));
+```
+
+20. `$SOURCE_ROOT/couchbase/couchstore/tests/views/spatial.cc`
+```diff
+@@ -280,6 +280,7 @@
+     char encoded[66];
+     double mbb[] = {6.3, 18.7};
+     double mbb2[] = {1.0, 3.0, 30.33, 31.33, 15.4, 138.7, 7.8, 7.8};
++#if !__s390x__
+     unsigned char expected[] = {
+         0x00, 0x02, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x19, 0x40,
+         0x33, 0x33, 0x33, 0x33, 0x33, 0xb3, 0x32, 0x40
+@@ -293,7 +294,22 @@
+         0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x1f, 0x40, 0x33, 0x33,
+         0x33, 0x33, 0x33, 0x33, 0x1f, 0x40
+     };
+-
++#else
++    unsigned char expected[] = {
++        0x00, 0x02, 0x40, 0x19, 0x33, 0x33, 0x33, 0x33,
++        0x33, 0x33, 0x40, 0x32, 0xb3, 0x33, 0x33, 0x33, 0x33, 0x33,
++    };
++    unsigned char expected2[] = {
++        0x00, 0x08, 0x3f, 0xf0, 0x00, 0x00, 0x00, 0x00,
++        0x00, 0x00, 0x40, 0x08, 0x00, 0x00, 0x00, 0x00,
++        0x00, 0x00, 0x40, 0x3e, 0x54, 0x7a, 0xe1, 0x47,
++        0xae, 0x14, 0x40, 0x3f, 0x54, 0x7a, 0xe1, 0x47,
++        0xae, 0x14, 0x40, 0x2e, 0xcc, 0xcc, 0xcc, 0xcc,
++        0xcc, 0xcd, 0x40, 0x61, 0x56, 0x66, 0x66, 0x66,
++        0x66, 0x66, 0x40, 0x1f, 0x33, 0x33, 0x33, 0x33,
++        0x33, 0x33, 0x40, 0x1f, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33
++    };
++#endif
+     fprintf(stderr, "Running encode spatial key tests\n");
+ 
+     mbb_struct.mbb = mbb;
+@@ -325,6 +341,7 @@
+ void test_decode_spatial_key()
+ {
+     sized_mbb_t decoded;
++#if !__s390x__
+     unsigned char mbb[] = {
+         0x00, 0x02, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x19, 0x40,
+         0x33, 0x33, 0x33, 0x33, 0x33, 0xb3, 0x32, 0x40
+@@ -338,6 +355,24 @@
+         0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x1f, 0x40, 0x33, 0x33,
+         0x33, 0x33, 0x33, 0x33, 0x1f, 0x40
+     };
++#else
++    unsigned char mbb[] = {
++       0x00, 0x02, 0x40, 0x19, 0x33, 0x33, 0x33, 0x33,
++       0x33, 0x33, 0x40, 0x32, 0xb3, 0x33, 0x33, 0x33, 0x33, 0x33
++    };
++    unsigned char mbb2[] = {
++       0x00, 0x08, 0x3f, 0xf0, 0x00, 0x00, 0x00, 0x00,
++       0x00, 0x00, 0x40, 0x08, 0x00, 0x00, 0x00, 0x00,
++       0x00, 0x00, 0x40, 0x3e, 0x54, 0x7a, 0xe1, 0x47,
++       0xae, 0x14, 0x40, 0x3f, 0x54, 0x7a, 0xe1, 0x47,
++       0xae, 0x14, 0x40, 0x2e, 0xcc, 0xcc, 0xcc, 0xcc,
++       0xcc, 0xcd, 0x40, 0x61, 0x56, 0x66, 0x66, 0x66,
++       0x66, 0x66, 0x40, 0x1f, 0x33, 0x33, 0x33, 0x33,
++       0x33, 0x33, 0x40, 0x1f, 0x33, 0x33, 0x33, 0x33,
++       0x33, 0x33
++    };
++
++#endif
+     double expected[] = {6.3, 18.7};
+     double expected2[] = {1.0, 3.0, 30.33, 31.33, 15.4, 138.7, 7.8, 7.8};
+```
+ 
+
 *	Edit the following file for Ubuntu 16.04 and 18.04 only
 1. `$SOURCE_ROOT/couchbase/tlm/cmake/Modules/FindCouchbaseLibevent.cmake`
 ```diff
@@ -786,6 +981,7 @@ git clone https://github.com/golang/sys.git
 *	Run the test cases using ctest tool
 
 ```bash
+	sudo ldconfig
 	cd $SOURCE_ROOT/couchbase/build/
 	ctest
 ```    
@@ -794,11 +990,21 @@ git clone https://github.com/golang/sys.git
 				with the written test cases, and do not indicate problems in couch-base itself.
 
      - memcached-timestamp-test: fails if the user is in a timezone other than EDT
+	 -the following tests fail because of incorrect copying of their results into the returned value
+	         ep_testsuite.value_eviction.comp_off
+	         ep_testsuite.value_eviction.comp_passive
+	         ep_testsuite.value_eviction.comp_active
+	         ep_testsuite.full_eviction.comp_off
+	         ep_testsuite.full_eviction.comp_passive
+	         ep_testsuite.full_eviction.comp_active
+	         ep_testsuite.ephemeral.comp_off
+	         ep_testsuite.ephemeral.comp_passive
+	         ep_testsuite.ephemeral.comp_active
+	 - cbsasl-password-database fails on Ubuntu as the cyrpto algorithm being tested is not available there
+	 - memcached-auditconfig-test fails when json does not throw an exception when creating a string on a non-existant component -- this may not require an exception
+	 - memcached_testapp.default.TransportProtocols/LegacyUsersTest fails on Ubuntu 18.04, as SCRAM-SH1 is no longer distributed (other algorithms are available)
+	 - memcached_testapp.(default & ep).TransportProtocols/XattrTest fail because they compare a little-endian crc32c result to the system crc32c, which is big-endian
 
-	 - couchstore-testapp: Snappy compression creates a slightly smaller output on z in this case and though the compression is correct,
-				                    the test case checks for the size specifically, and fails when it finds an unexpected value.
-
-	- memcached_mcbp_test: The test case leaves garbage data inside of a variable, causing an error once the variable is used.
 
 
 #### Step 5 : Start the server
