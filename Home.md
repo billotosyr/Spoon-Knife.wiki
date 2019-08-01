@@ -10,7 +10,7 @@ _**General Notes:**_
 
 * _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writeable directory anywhere you'd like to place it._
 
-#### Step 10: Set up the SOURCE_ROOT environment variable
+#### Step 0: Set up the SOURCE_ROOT environment variable
 ```bash
 	export SOURCE_ROOT=/<source_root>/
 ```
@@ -40,45 +40,34 @@ _**General Notes:**_
 
 ```bash
 		export LD_LIBRARY_PATH=/usr/local/lib64/:/usr/lib64:/usr/local/lib/:/usr/lib/
-		sudo yum install autoconf automake bzip2 bzip2-devel check check-devel cmake curl flex git java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkgconfig python python-devel ruby ruby-devel snappy-devel sqlite-devel subversion tar unixODBC unixODBC-devel vim wget xinetd golang gcc gcc-c++
+		sudo yum install autoconf automake bzip2 bzip2-devel check check-devel cmake curl flex git java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkgconfig python python-devel ruby ruby-devel snappy-devel sqlite-devel subversion tar unixODBC vim wget xinetd golang gcc gcc-c++
 ```
 
 *	SLES (12 SP4) Only
 
 ```bash
-		export LD_LIBRARY_PATH=/usr/lib64:/usr/local/lib64:/usr/local/lib/:/usr/lib/
-		sudo zypper install autoconf automake cmake curl flex git-core java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkg-config snappy-devel sqlite-devel python ruby subversion tar unixODBC unixODBC-devel vim wget xinetd gcc gcc-c++
+		export LD_LIBRARY_PATH=/usr/lib64:/usr/local/lib64:/usr/local/lib/:/usr/lib/:$SOURCE_ROOT/couchbase/install/lib/:$LD_LIBRARY_PATH
+		export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/root/couchbase/couchbase/build/kv_engine
+		sudo zypper install autoconf automake cmake curl flex git-core libevent-2_0-5 libtool libxml2-tools libxslt-tools make libncurses6 ncurses-devel pkg-config libsnappy1 sqlite3 python python-xml ruby tar unixODBC vim wget xinetd libz1 zlib-devel gcc gcc-c++
 
 
 In the following, if asked, choose to trust the key temporarily
 					
-		sudo zypper addrepo https://download.opensuse.org/repositories/devel:languages:go/SLE_12_SP3/devel:languages:go.repo
+		sudo zypper addrepo https://download.opensuse.org/repositories/devel:languages:go/SLE_12_SP4/devel:languages:go.repo
 		sudo zypper install go
 ```
 
 *	SLES (15) Only
 
 ```bash
-		export LD_LIBRARY_PATH=/usr/lib64:/usr/local/lib64:/usr/local/lib/:/usr/lib/
-		sudo zypper install autoconf automake cmake curl flex git-core libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkg-config snappy-devel sqlite3-devel subversion python python-devel ruby ruby-devel tar unixODBC unixODBC-devel vim wget gcc gcc-c++
+		export LD_LIBRARY_PATH=/usr/lib64:/usr/local/lib64:/usr/local/lib/:/usr/lib/:$SOURCE_ROOT/couchbase/install/lib/:$LD_LIBRARY_PATH
+		export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/root/couchbase/couchbase/build/kv_engine
+		sudo zypper install autoconf automake cmake curl flex git-core libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkg-config snappy-devel sqlite3-devel subversion lz4 python python-devel python-xml ruby ruby-devel tar unixODBC unixODBC-devel vim wget gcc gcc-c++
 		
 In the following, if asked, choose to trust the key temporarily
 			
 		sudo zypper addrepo https://download.opensuse.org/repositories/devel:languages:go/SLE_15/devel:languages:go.repo
 		sudo zypper install go
-```
-
-*	SLES (15) only, install following additional dependency:
-
-```bash
-		wget https://github.com/libcheck/check/releases/download/0.12.0/check-0.12.0.tar.gz
-		tar -xvf check-0.12.0.tar.gz
-		autoreconf --install
-		./configure
-		make
-		make check
-		sudo make install
-		sudo ldconfig
 ```
 
 *	All platforms
@@ -97,19 +86,19 @@ In the following, if asked, choose to trust the key temporarily
 	../configure --disable-multilib --disable-checking --enable-languages=c,c++ --enable-multiarch --enable-shared --enable-threads=posix --without-included-gettext --with-system-zlib --prefix=/usr/local
 	make && sudo make install
 ```
-	*	For RHEL (7.5, 7.6) and SLES 12 SP4 and only
+	*	For RHEL (7.5, 7.6) only
 ```bash
-	mv /usr/bin/gcc /usr/bin/gcc-4.8.5
-	mv /usr/bin/g++ /usr/bin/g++-4.8.5
-	mv /usr/bin/c++ /usr/bin/c++-4.8.5
-	rm /usr/bin/cc
+	sudo mv /usr/bin/gcc /usr/bin/gcc-4.8.5
+	sudo mv /usr/bin/g++ /usr/bin/g++-4.8.5
+	sudo mv /usr/bin/c++ /usr/bin/c++-4.8.5
+	sudo rm /usr/bin/cc
 ```
-	*	For SLES 15 only
+	*	For SLES 15 and 12 SP4 only
 ```bash
-	rm /usr/bin/gcc
-	rm /usr/bin/g++
-	rm /usr/bin/c++
-	rm /usr/bin/cc
+	sudo rm /usr/bin/gcc
+	sudo rm /usr/bin/g++
+	sudo rm /usr/bin/c++
+	sudo rm /usr/bin/cc
 ```
 	*	For RHEL (7.5, 7.6) and SLES 12 SP4 and SLES 15 only
 ```bash
@@ -124,8 +113,20 @@ In the following, if asked, choose to trust the key temporarily
 ```
 		_**Note:** `gcc --version should show `5.5.0`._
 
+*	SLES (15 and 12 SP4) only, install following additional dependency:
 
-*	Build openssl (Ubuntu 18.04 RHEL (7.5, 7.6), and SLES 15 only)
+```bash
+		wget https://github.com/libcheck/check/releases/download/0.12.0/check-0.12.0.tar.gz
+		tar -xvf check-0.12.0.tar.gz
+		autoreconf --install
+		./configure
+		make
+		make check
+		sudo make install
+		sudo ldconfig
+```
+
+*	Build openssl (Ubuntu 18.04 RHEL (7.5, 7.6), and SLES 15 and 12 SP4 only)
 
 ```bash
   cd $SOURCE_ROOT
@@ -139,8 +140,8 @@ In the following, if asked, choose to trust the key temporarily
 *	For SLES 15 only
 
 ```bash
-  ln -s /usr/lib/libcrypto.so.1.0.0 /usr/lib64/libcrypto.so
-  ln -s /usr/lib/libssl.so.1.0.0 /usr/lib64/libssl.so
+  sudo ln -s /usr/lib/libcrypto.so.1.0.0 /usr/lib64/libcrypto.so
+  sudo ln -s /usr/lib/libssl.so.1.0.0 /usr/lib64/libssl.so
 ```
 
 *	Update cmake (RHEL 7.5, 7.6 Only)
@@ -154,9 +155,59 @@ In the following, if asked, choose to trust the key temporarily
   make && sudo make install
 ```
 
+*	For SLES 12 SP4 only, build Lz4, Snappy, Libevent, and Curl:
+
+*	Build Lz4
+
+```bash
+  cd $SOURCE_ROOT
+  wget https://github.com/lz4/lz4/archive/v1.8.1.2.tar.gz
+  tar -xvf v1.8.1.2.tar.gz
+  cd v1.8.1.2
+  make
+  sudo Make install
+```
+
+*	Build Snappy
+
+```bash
+  cd $SOURCE_ROOT
+  git clone https://github.com/google/snappy.git
+  cd snappy
+  git checkout 1.1.5
+  mkdir build
+  cd build && cmake ../ &&. make
+  sudo make install
+```
+
+*	Build Libevent
+
+```bash
+  cd $SOURCE_ROOT
+  wget https://github.com/libevent/libevent/releases/download/release-2.1.8-stable/libevent-2.1.8-stable.tar.gz
+  tar -xvf libevent-2.1.8-stable.tar.gz
+  cd libevent-2.1.8-stable
+  ./configure
+  make
+  sudo make install
+```
+
+*	Build Curl
+
+```bash
+  cd $SOURCE_ROOT
+  git clone https://github.com/curl/curl.git
+  cd curl
+  git checkout curl-7_60_0
+  cmake -G "Unix Makefiles" .
+  make
+  sudo make install
+```
+
+
 				_**Note:** `you may need to log out of your shell and log back in to see the cmake update. Be sure to re-set anyenvironment variables if you do this`._
 
-*   Install Java (Ubuntu 16.04, 18.04 and SLES 15 Only)
+*   Install Java (Ubuntu 16.04, 18.04 and SLES 12 SP4 and 15 Only)
 
 		Download the Java SDK 8 Installable package for Linux on z Systems 64-bit from here
 		(https://developer.ibm.com/javasdk/downloads/sdk8/)
@@ -177,6 +228,7 @@ In the following, if asked, choose to trust the key temporarily
 **Other dependencies**
 
 
+*	All platforms
 
 
 *	To install json, follow the steps given below:
@@ -218,6 +270,8 @@ In the following, if asked, choose to trust the key temporarily
 	./configure --prefix=/usr/local --enable-smp-support --disable-hipe --disable-fp-exceptions CFLAGS="-fno-strict-aliasing -O3 -ggdb3"
 	make -j$(cat /proc/cpuinfo | grep processor | wc -l) && sudo make install
 ```
+
+*	All platforms
 
 *	To install Flatbuffers, follow the steps given below:
 
@@ -274,7 +328,16 @@ In the following, if asked, choose to trust the key temporarily
 	sudo make install_lib_shared install_include
 ```
 
-*	To install V8 5.9-couchbase libraries, follow the steps given below:
+*	For SLES 12 SP4 and SLES 15 only
+	_**Note:** `ls /usr/lib64/libjemalloc.so.2` should show `No such file or directory`_
+	_**If /usr/lib64/libjemalloc.so.2 exists, then do the following**_
+	
+```bash
+	mv /usr/lib64/libjemalloc.so.2 ~/badlibjemalloc
+```
+
+
+*	To install V8 5.9-couchbase libraries, follow the steps given below (all platforms):
 
 ```bash
 	cd $SOURCE_ROOT
@@ -897,11 +960,6 @@ git clone https://github.com/golang/sys.git
 	export CB_MULTI_GO=0
 ```
 
-*	Set environment variable (SLES 15 only)
-
-```bash
-	export LD_LIBRARY_PATH=/usr/lib:/usr/local/lib:/usr/lib64:$LD_LIBRARY_PATH
-```
 
 *	Set environment variable (Ubuntu only)
 
@@ -980,7 +1038,7 @@ git clone https://github.com/golang/sys.git
 	make
 ```		
 
-*	Run the test cases using ctest tool
+#### Step 4 : Run the test cases using ctest tool
 
 ```bash
 	sudo ldconfig
