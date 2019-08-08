@@ -17,6 +17,7 @@ _**General Notes:**_
 
 #### Step 1 : Install the Dependencies
 
+#### 1.1 : Install base Dependencies
 
 *   Ubuntu (16.04) Only
 ```bash
@@ -48,7 +49,7 @@ _**General Notes:**_
 ```bash
 		export LD_LIBRARY_PATH=/usr/lib64:/usr/local/lib64:/usr/local/lib/:/usr/lib/:$SOURCE_ROOT/couchbase/install/lib/:$LD_LIBRARY_PATH
 		export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/root/couchbase/couchbase/build/kv_engine
-		sudo zypper install autoconf automake cmake curl flex git-core libevent-2_0-5 libtool libxml2-tools libxslt-tools make libncurses6 ncurses-devel pkg-config libsnappy1 sqlite3 python python-xml ruby tar unixODBC vim wget xinetd libz1 zlib-devel gcc gcc-c++
+		sudo zypper install autoconf automake cmake curl flex git-core libevent-2_0-5 libtool libxml2-tools libxslt-tools make libncurses6 ncurses-devel pkg-config libsnappy1 sqlite3 python python-xml ruby tar unixODBC vim wget xinetd libz1 zlib-devel gcc gcc-c++ patch
 
 
 In the following, if asked, choose to trust the key temporarily
@@ -68,6 +69,12 @@ In the following, if asked, choose to trust the key temporarily
 			
 		sudo zypper addrepo https://download.opensuse.org/repositories/devel:languages:go/SLE_15/devel:languages:go.repo
 		sudo zypper install go
+
+In the following, if asked, choose to ignore signature verification
+
+		cd $SOURCE_ROOT
+		wget http://download.opensuse.org/repositories/devel:/tools/SLE_15/s390x/patch-2.7.6-64.d_t.3.s390x.rpm
+		sudo zypper install ./patch-2.7.6-64.d_t.3.s390x.rpm
 ```
 
 *	All platforms
@@ -123,6 +130,7 @@ In the following, if asked, choose to trust the key temporarily
 		make
 		make check
 		sudo make install
+		hash -r
 		sudo ldconfig
 ```
 
@@ -134,6 +142,7 @@ In the following, if asked, choose to trust the key temporarily
   tar zxf openssl-1.0.2h.tar.gz
   cd openssl-1.0.2h
   ./config --prefix=/usr --openssldir=/etc/ssl --libdir=lib shared zlib-dynamic
+  make depend
   make && sudo make install
 ```		
 
@@ -153,6 +162,7 @@ In the following, if asked, choose to trust the key temporarily
   cd cmake-3.14.5
   ./bootstrap
   make && sudo make install
+  hash -r
 ```
 
 *	For SLES 12 SP4 only, build Lz4, Snappy, Libevent, and Curl:
@@ -165,7 +175,8 @@ In the following, if asked, choose to trust the key temporarily
   tar -xvf v1.8.1.2.tar.gz
   cd v1.8.1.2
   make
-  sudo Make install
+  sudo make install
+  hash -r
 ```
 
 *	Build Snappy
@@ -178,6 +189,7 @@ In the following, if asked, choose to trust the key temporarily
   mkdir build
   cd build && cmake ../ &&. make
   sudo make install
+  hash -r
 ```
 
 *	Build Libevent
@@ -202,10 +214,9 @@ In the following, if asked, choose to trust the key temporarily
   cmake -G "Unix Makefiles" .
   make
   sudo make install
+  hash -r
 ```
 
-
-				_**Note:** `you may need to log out of your shell and log back in to see the cmake update. Be sure to re-set anyenvironment variables if you do this`._
 
 *   Install Java (Ubuntu 16.04, 18.04 and SLES 12 SP4 and 15 Only)
 
@@ -261,6 +272,7 @@ In the following, if asked, choose to trust the key temporarily
 ```bash
 	./configure --prefix=/usr/local --enable-smp-support --disable-hipe --disable-fp-exceptions CFLAGS="-fno-strict-aliasing -O3 -ggdb3 -DOPENSSL_NO_EC=1"
 	make -j$(cat /proc/cpuinfo | grep processor | wc -l) && sudo make install
+	hash -r
 ```
 
 
@@ -269,6 +281,7 @@ In the following, if asked, choose to trust the key temporarily
 ```bash
 	./configure --prefix=/usr/local --enable-smp-support --disable-hipe --disable-fp-exceptions CFLAGS="-fno-strict-aliasing -O3 -ggdb3"
 	make -j$(cat /proc/cpuinfo | grep processor | wc -l) && sudo make install
+	hash -r
 ```
 
 *	All platforms
@@ -283,9 +296,12 @@ In the following, if asked, choose to trust the key temporarily
 	cd flatbuffers && git checkout v1.5.0
 ```
 
-	* Edit the file `include/flatbuffers/flatbuffers.h`
+	* Patch the file `include/flatbuffers/flatbuffers.h`
 
-```diff
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ flatbuffers/include/flatbuffers/flatbuffers.h
 @@ -69,6 +69,7 @@
 
  // The wire format uses a little endian encoding (since that's efficient for
@@ -294,6 +310,9 @@ In the following, if asked, choose to trust the key temporarily
  #if !defined(FLATBUFFERS_LITTLEENDIAN)
  	#if defined(__GNUC__) || defined(__clang__)
  #ifdef __BIG_ENDIAN__
+EOF
+
+
 ```
 
 	* Install Flatbuffers
@@ -302,6 +321,7 @@ In the following, if asked, choose to trust the key temporarily
 	cmake -G "Unix Makefiles"
 	make && export PATH=$PATH:`pwd`
 	sudo make install
+	hash -r
 ```
 
 *	To install ICU 54.1, follow the steps given below:
@@ -312,6 +332,7 @@ In the following, if asked, choose to trust the key temporarily
 	cd icu4c/source && git checkout r54.1
 	./configure --prefix=/usr/local --disable-extras --disable-layout --disable-tests --disable-samples
 	make && sudo make install
+	hash -r
 ```
 
 
@@ -382,11 +403,14 @@ In the following, if asked, choose to trust the key temporarily
 	../repo sync
 ```
 
-*	Edit the following files
+*	Patch the following files
 
 1. `$SOURCE_ROOT/couchbase/tlm/CMakeLists.txt`
 
-```diff
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ couchbase/tlm/CMakeLists.txt
 @@ -73,7 +73,7 @@
 
  # Try to download the prebuilt 3rd-party dependencies by default
@@ -405,11 +429,17 @@ In the following, if asked, choose to trust the key temporarily
  INCLUDE(FindCouchbaseFlatbuffers)
  INCLUDE(FindCouchbaseValgrind)
  INCLUDE(FindCouchbaseV8)
+EOF
+
+
 ```
 
 2. `$SOURCE_ROOT/couchbase/forestdb/src/arch.h`
 
-```diff
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ couchbase/forestdb/src/arch.h
 @@ -330,6 +330,10 @@
          #define spin_unlock(arg) pthread_spin_unlock(arg)
          #define spin_destroy(arg) pthread_spin_destroy(arg)
@@ -421,11 +451,17 @@ In the following, if asked, choose to trust the key temporarily
      #endif
      #ifndef mutex_t
          // mutex
+EOF
+
+
 ```
 
 3. `$SOURCE_ROOT/couchbase/couchstore/src/views/bin/couch_view_file_merger.cc`
 
-```diff
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ couchbase/couchstore/src/views/bin/couch_view_file_merger.cc
 @@ -37,8 +37,7 @@
      MERGE_FILE_TYPE_ID_BTREE = 'i',
      MERGE_FILE_TYPE_MAPREDUCE_VIEW = 'v',
@@ -436,11 +472,17 @@ In the following, if asked, choose to trust the key temporarily
 
  int main(int argc, char *argv[])
  {
+EOF
+
+
 ```
 
 4. `$SOURCE_ROOT/couchbase/forestdb/utils/debug.cc`
 
-```diff
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ couchbase/forestdb/utils/debug.cc
 @@ -89,6 +89,8 @@
   ucontext_t *u = (ucontext_t *)context;
  #ifdef REG_RIP // Test if the Program Counter is 64 bits
@@ -450,11 +492,17 @@ In the following, if asked, choose to trust the key temporarily
  #else // 32 bit machine, PC is stored in %eip register
   unsigned char *pc = (unsigned char *)u->uc_mcontext.gregs[REG_EIP];
  #endif // REG_RIP for 64-bit machines
+EOF
+
+
 ```
 
 5. `$SOURCE_ROOT/couchbase/platform/CMakeLists.txt`
 
-```diff
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ couchbase/platform/CMakeLists.txt
 @@ -187,7 +187,6 @@
  src/cbassert.c
  src/checked_snprintf.cc
@@ -463,11 +511,17 @@ In the following, if asked, choose to trust the key temporarily
  src/crc32c_private.h
  src/getopt.cc
  src/global_new_replacement.cc
+EOF
+
+
 ```
 
 6. `$SOURCE_ROOT/couchbase/platform/include/platform/crc32c.h`
 
-```diff
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ couchbase/platform/include/platform/crc32c.h
 @@ -39,7 +39,7 @@
  // To fix will require refactoring to hide the X86 dependencies when
  // built on another platform.
@@ -476,11 +530,17 @@ In the following, if asked, choose to trust the key temporarily
 +#if !defined(__x86_64__) && !defined(_M_X64) && !defined(_M_IX86) && !defined(__s390x__)
  #error "crc32c requires X86 SSE4.2 for hardware acceleration"
  #endif
+EOF
+
+
 ```
 
-7. `$SOURCE_ROOT/couchbase/platform/src/crc32c.cc `
+7. `$SOURCE_ROOT/couchbase/platform/src/crc32c.cc`
 
-```diff
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ couchbase/platform/src/crc32c.cc
 @@ -52,6 +52,7 @@
  //
 
@@ -519,11 +579,17 @@ In the following, if asked, choose to trust the key temporarily
 +*/
 	 return f;
  }
+EOF
+
+
 ```
 
 8. `$SOURCE_ROOT/couchbase/platform/tests/CMakeLists.txt`
 
-```diff
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ couchbase/platform/tests/CMakeLists.txt
 @@ -5,7 +5,7 @@
 ADD_SUBDIRECTORY(checked_snprintf)
 ADD_SUBDIRECTORY(cjson)
@@ -533,11 +599,17 @@ ADD_SUBDIRECTORY(corestore)
 ADD_SUBDIRECTORY(dirutils)
 ADD_SUBDIRECTORY(gethrtime)
 ADD_SUBDIRECTORY(gettimeofday)
+EOF
+
+
 ```
 
 9. `$SOURCE_ROOT/couchbase/goproj/src/github.com/couchbase/indexing/secondary/memdb/skiplist/skiplist.go `
 
-```diff
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ couchbase/goproj/src/github.com/couchbase/indexing/secondary/memdb/skiplist/skiplist.go
 @@ -74,12 +74,13 @@ func NewWithConfig(cfg Config) *Skiplist {
 		}
 
@@ -558,11 +630,17 @@ ADD_SUBDIRECTORY(gettimeofday)
 		} else {
 				s.freeNode = func(*Node) {}
 		}
+EOF
+
+
 ```
 
 10. `$SOURCE_ROOT/couchbase/kv_engine/daemon/subdocument_validators.cc`
 
-```diff
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ couchbase/kv_engine/daemon/subdocument_validators.cc
 @@ -435,7 +435,7 @@
 
 if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
@@ -572,11 +650,17 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
     (req->request.datatype != PROTOCOL_BINARY_RAW_BYTES)) {
       return PROTOCOL_BINARY_RESPONSE_EINVAL;
     }
+EOF
+
+
 ```
 
 11.	`$SOURCE_ROOT/couchbase/benchmark/src/cycleclock.h`
 
-```diff
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ couchbase/benchmark/src/cycleclock.h
 @@ -82,6 +82,11 @@
    uint64_t low, high;
    __asm__ volatile("rdtsc" : "=a"(low), "=d"(high));
@@ -589,11 +673,17 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
  #elif defined(__powerpc__) || defined(__ppc__)
    // This returns a time-base, which is not always precisely a cycle-count.
    int64_t tbl, tbu0, tbu1;
+EOF
+
+
 ```
 
 12. `$SOURCE_ROOT/couchbase/platform/include/platform/cacheline_padded.h`
 
-```diff
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ couchbase/platform/include/platform/cacheline_padded.h
 @@ -20,7 +20,7 @@
  // expect this to be a single cache line (64B on x86-64), but on
  // Sandybridge (at least) it has been observed that pairs of
@@ -602,11 +692,17 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
 +#define FALSE_SHARING_RANGE 64
 
  namespace cb {
+EOF
+
+
 ```
 
 13. `$SOURCE_ROOT/couchbase/kv_engine/engines/ep/src/ep_engine.cc`
 
-```diff
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ couchbase/kv_engine/engines/ep/src/ep_engine.cc
 @@ -4353,7 +4353,7 @@
              vb_id);
 
@@ -616,6 +712,9 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
          struct key_stats kstats;
          memset(&kstats, 0, sizeof(key_stats));
          ENGINE_ERROR_CODE rv = kvBucket->getKeyStats(
+EOF
+
+
 ```
 
 14. `$SOURCE_ROOT/couchbase/tlm/cmake/Modules/FindCouchbaseNlohmannJson.cmake`
@@ -631,7 +730,10 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
 
 15. `$SOURCE_ROOT/couchbase/kv_engine/engines/ep/src/tagged_ptr.h`
 
-```diff
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ couchbase/kv_engine/engines/ep/src/tagged_ptr.h
 @@ -19,7 +19,7 @@
 
  #include <memory>
@@ -640,11 +742,17 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
 +#if !__x86_64__ && !_M_X64 && !__s390x__
  #error "TaggedPtr is x64 specific code.  Not tested on other architectures"
  #endif
- ```
+EOF
+
+
+```
 
 16. `$SOURCE_ROOT/couchbase/tlm/cmake/Modules/CBDownloadDeps.cmake`
 
-```diff
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ couchbase/tlm/cmake/Modules/CBDownloadDeps.cmake
 @@ -269,11 +269,7 @@
        SET (_gofile "go${GOVERSION}.freebsd-amd64.tar.gz")
     ELSE ()
@@ -657,10 +765,17 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
 +      ENDIF ()
     SET (_cachefile "${CB_DOWNLOAD_DEPS_CACHE}/${_gofile}")
     IF (NOT EXISTS "${_cachefile}")
+EOF
+
+
 ```
 
 17. `$SOURCE_ROOT/couchbase/kv_engine/engines/ep/tests/ep_testsuite_xdcr.cc`
-```diff
+
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ couchbase/kv_engine/engines/ep/tests/ep_testsuite_xdcr.cc
 @@ -2384,7 +2384,7 @@
      itemMeta.flags = 0xdeadbeef;
 
@@ -669,10 +784,17 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
 +    std::vector<char> junkMeta = {char(-2),char(-1),2,3};
 
      int force = 0;
+EOF
+
+
 ```
 
 18. `$SOURCE_ROOT/couchbase/platform/include/platform/n_byte_integer.h`
-```diff
+
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ couchbase/platform/include/platform/n_byte_integer.h
 @@ -98,12 +98,20 @@
      /// @return the current value as a uint64_t
      uint64_t load() const {
@@ -694,10 +816,17 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
      }
  
      /// The current value of the n-byte integer
+EOF
+
+
 ```
 
 19. `$SOURCE_ROOT/couchbase/couchstore/tests/views/index_headers.cc`
-```diff
+
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ couchbase/couchstore/tests/views/index_headers.cc
 @@ -343,7 +343,7 @@
      size_t header_bin2_size = 0;
      char *header_bin3 = NULL;
@@ -786,10 +915,17 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
      fprintf(stderr, "Decoding an index header v2...\n");
      header = test_index_header_decoding_v2(
          (const char*)header_bin, sizeof(header_bin));
+EOF
+
+
 ```
 
 20. `$SOURCE_ROOT/couchbase/couchstore/tests/views/spatial.cc`
-```diff
+
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ couchbase/couchstore/tests/views/spatial.cc
 @@ -280,6 +280,7 @@
      char encoded[66];
      double mbb[] = {6.3, 18.7};
@@ -854,12 +990,19 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
 +#endif
      double expected[] = {6.3, 18.7};
      double expected2[] = {1.0, 3.0, 30.33, 31.33, 15.4, 138.7, 7.8, 7.8};
+EOF
+
+
 ```
  
 
 *	Edit the following file for Ubuntu 16.04 and 18.04 only
 1. `$SOURCE_ROOT/couchbase/tlm/cmake/Modules/FindCouchbaseLibevent.cmake`
-```diff
+
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ couchbase/tlm/cmake/Modules/FindCouchbaseLibevent.cmake
 @@ -45,8 +44,11 @@ macro(get_directory _dirname filename)
 			 get_filename_component(${_dirname} ${resolved} DIRECTORY)
 		   endif ()
@@ -870,6 +1013,9 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
 +set(LIBEVENT_CORE_LIB /usr/lib/s390x-linux-gnu/libevent_core.so)
 +set(LIBEVENT_THREAD_LIB /usr/lib/s390x-linux-gnu/libevent_pthreads.so)
  set(_libevent_exploded ${CMAKE_BINARY_DIR}/tlm/deps/libevent.exploded)
+EOF
+
+
 ```
 
 *	Replace Boltdb package
@@ -895,10 +1041,13 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
 
 *	Change the following file (SLES 12 SP4, SLES 15, RHEL only)
 
-`$SOURCE_ROOT/crc32-s390x/Makefile`
+1.	`$SOURCE_ROOT/crc32-s390x/Makefile`
 
 
-```diff
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ crc32-s390x/Makefile
 @@ -1,4 +1,4 @@
 -CFLAGS=-Icrc32-vpmsum
 +CFLAGS=-Icrc32-vpmsum -march=z13
@@ -919,6 +1068,9 @@ if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
 
  libcrc32_s390x.a: crc32-s390x.o crc32be-vx.o crc32le-vx.o
  	ar rcs $@ $^ 
+EOF
+
+
 ```
 
 *	For all platforms
@@ -1005,7 +1157,10 @@ git clone https://github.com/golang/sys.git
 
 1. `$SOURCE_ROOT/couchbase/kv_engine/testsuite/breakdancer/engine_test.py`
 
-```diff
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ couchbase/kv_engine/testsuite/breakdancer/engine_test.py
 @@ -185,7 +185,7 @@
      static engine_test_t tests[]  = {
  
@@ -1015,11 +1170,17 @@ git clone https://github.com/golang/sys.git
              writer.write('        TEST_CASE("%s",\n         %s,\n         test_setup, teardown, NULL, NULL, NULL),\n' % (
                      ', '.join(a.name for a in seq),
                      self.testName(seq)))
+EOF
+
+
 ```
 
 2. `$SOURCE_ROOT/couchbase/kv_engine/testsuite/breakdancer/breakdancer.py`
 
-```diff
+```bash
+cd $SOURCE_ROOT
+cat <<EOF | patch -p0
++++ couchbase/kv_engine/testsuite/breakdancer/breakdancer.py
 @@ -90,7 +90,7 @@
                                                    duplicates))
      tests = set(itertools.permutations(instances, length))
@@ -1029,6 +1190,9 @@ git clone https://github.com/golang/sys.git
          state = driver.newState()
          driver.startSequence(seq)
          for a in seq:
+EOF
+
+
 ```
 
 *	Run the make command and start the building procedure
