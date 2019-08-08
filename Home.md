@@ -80,6 +80,8 @@ In the following, if asked, choose to ignore signature verification
 *	All platforms
 		_**Note:** `python -V` should show `2.7._` 
 
+### 1.2 : Install gcc (when required)
+
 *	For RHEL (7.5, 7.6) and SLES 12 SP4 and SLES 15 only, install following additional dependency:
 
 			* **gcc**(5.5.0)
@@ -119,6 +121,8 @@ In the following, if asked, choose to ignore signature verification
 	gcc --version
 ```
 		_**Note:** `gcc --version should show `5.5.0`._
+		
+### 1.3: Install Additional Dependencies (when required)
 
 *	SLES (15 and 12 SP4) only, install following additional dependency:
 
@@ -217,6 +221,7 @@ In the following, if asked, choose to ignore signature verification
   hash -r
 ```
 
+### 1.4 : Install  Java (when required)
 
 *   Install Java (Ubuntu 16.04, 18.04 and SLES 12 SP4 and 15 Only)
 
@@ -236,7 +241,7 @@ In the following, if asked, choose to ignore signature verification
 
 
 
-**Other dependencies**
+### 1.5: Install  Additional Dependencies -- all platforms
 
 
 *	All platforms
@@ -284,7 +289,7 @@ In the following, if asked, choose to ignore signature verification
 	hash -r
 ```
 
-*	All platforms
+### 1.6: Install  Flatbuffers -- all platforms
 
 *	To install Flatbuffers, follow the steps given below:
 
@@ -324,6 +329,8 @@ EOF
 	hash -r
 ```
 
+### 1.7: Install  ICU -- all platforms
+
 *	To install ICU 54.1, follow the steps given below:
 
 ```bash
@@ -335,8 +342,7 @@ EOF
 	hash -r
 ```
 
-
-*	To install Jemalloc 4.3.1, follow the steps given below:
+### 1.7: Install  Jemalloc 4.3.1 -- all platforms
 
 ```bash
 	cd $SOURCE_ROOT
@@ -357,8 +363,7 @@ EOF
 	mv /usr/lib64/libjemalloc.so.2 ~/badlibjemalloc
 ```
 
-
-*	To install V8 5.9-couchbase libraries, follow the steps given below (all platforms):
+### 1.8: Install  V8 5.9 -- all platforms
 
 ```bash
 	cd $SOURCE_ROOT
@@ -375,7 +380,7 @@ EOF
 
 
 
-#### Step 2 : Download the Repo tool
+## Step 2 : Download the Repo tool
 
 *	Download the Repo tool using cURL tool and ensure that it has execute permissions
 
@@ -385,7 +390,9 @@ EOF
 	chmod a+x repo
 ```
 
-#### Step 3 : Build, install and test Couchbase
+## Step 3 : Build, install and test Couchbase
+
+### 2.1: Clone Couchbase 6.0.0
 
 *	Create a directory couchbase
 
@@ -403,7 +410,9 @@ EOF
 	../repo sync
 ```
 
-*	Patch the following files
+### 2.2: Patch Files -- all platforms
+
+*	Patch the following files using in-line scripts as shown
 
 1. `$SOURCE_ROOT/couchbase/tlm/CMakeLists.txt`
 
@@ -717,18 +726,8 @@ EOF
 
 ```
 
-14. `$SOURCE_ROOT/couchbase/tlm/cmake/Modules/FindCouchbaseNlohmannJson.cmake`
-  In the following, substitute the actual directory for <source_root>
-```diff
-@@ -3,7 +3,7 @@
- #
- #  NLOHMANN_JSON_INCLUDE_DIR
 
--SET(_nhlomann_json_exploded ${CMAKE_BINARY_DIR}/tlm/deps/json.exploded)
-+SET(_nhlomann_json_exploded <source_root>/json/)
-```
-
-15. `$SOURCE_ROOT/couchbase/kv_engine/engines/ep/src/tagged_ptr.h`
+14. `$SOURCE_ROOT/couchbase/kv_engine/engines/ep/src/tagged_ptr.h`
 
 ```bash
 cd $SOURCE_ROOT
@@ -747,7 +746,7 @@ EOF
 
 ```
 
-16. `$SOURCE_ROOT/couchbase/tlm/cmake/Modules/CBDownloadDeps.cmake`
+15. `$SOURCE_ROOT/couchbase/tlm/cmake/Modules/CBDownloadDeps.cmake`
 
 ```bash
 cd $SOURCE_ROOT
@@ -770,7 +769,7 @@ EOF
 
 ```
 
-17. `$SOURCE_ROOT/couchbase/kv_engine/engines/ep/tests/ep_testsuite_xdcr.cc`
+16. `$SOURCE_ROOT/couchbase/kv_engine/engines/ep/tests/ep_testsuite_xdcr.cc`
 
 ```bash
 cd $SOURCE_ROOT
@@ -789,7 +788,7 @@ EOF
 
 ```
 
-18. `$SOURCE_ROOT/couchbase/platform/include/platform/n_byte_integer.h`
+17. `$SOURCE_ROOT/couchbase/platform/include/platform/n_byte_integer.h`
 
 ```bash
 cd $SOURCE_ROOT
@@ -821,7 +820,7 @@ EOF
 
 ```
 
-19. `$SOURCE_ROOT/couchbase/couchstore/tests/views/index_headers.cc`
+18. `$SOURCE_ROOT/couchbase/couchstore/tests/views/index_headers.cc`
 
 ```bash
 cd $SOURCE_ROOT
@@ -920,7 +919,7 @@ EOF
 
 ```
 
-20. `$SOURCE_ROOT/couchbase/couchstore/tests/views/spatial.cc`
+19. `$SOURCE_ROOT/couchbase/couchstore/tests/views/spatial.cc`
 
 ```bash
 cd $SOURCE_ROOT
@@ -994,10 +993,24 @@ EOF
 
 
 ```
- 
 
-*	Edit the following file for Ubuntu 16.04 and 18.04 only
-1. `$SOURCE_ROOT/couchbase/tlm/cmake/Modules/FindCouchbaseLibevent.cmake`
+*	Patch the following file manually as shown in the diff output
+
+20. `$SOURCE_ROOT/couchbase/tlm/cmake/Modules/FindCouchbaseNlohmannJson.cmake`
+  In the following, substitute the actual directory for <source_root>
+```diff
+@@ -3,7 +3,7 @@
+ #
+ #  NLOHMANN_JSON_INCLUDE_DIR
+
+-SET(_nhlomann_json_exploded ${CMAKE_BINARY_DIR}/tlm/deps/json.exploded)
++SET(_nhlomann_json_exploded <source_root>/json/)
+```
+
+
+*	Patch the following file using the in-line script as shown (when required -- Ubuntu 16.04 and 18.04 only)
+
+21. `$SOURCE_ROOT/couchbase/tlm/cmake/Modules/FindCouchbaseLibevent.cmake`
 
 ```bash
 cd $SOURCE_ROOT
@@ -1018,7 +1031,8 @@ EOF
 
 ```
 
-*	Replace Boltdb package
+### 2.3 :  Replace Boltdb package
+
 
 ```bash
 	cd $SOURCE_ROOT/couchbase/godeps/src/github.com/
@@ -1030,7 +1044,8 @@ EOF
 	git checkout v1.3.0
 ```
 
-*	Add the  s390x crc32 support to the source code.
+### 2.4 :  Add s390x crc32 support
+
 
 ```bash
 	cd $SOURCE_ROOT
@@ -1039,7 +1054,7 @@ EOF
 	export CC=/usr/bin/gcc
 ```
 
-*	Change the following file (SLES 12 SP4, SLES 15, RHEL only)
+*	Patch the following file using the in-line script as shown (when required -- SLES 12 SP4, SLES 15, RHEL only)
 
 1.	`$SOURCE_ROOT/crc32-s390x/Makefile`
 
@@ -1098,7 +1113,7 @@ EOF
 	sudo cp libcrc32_s390x.a /usr/local/lib64/
 ```
 
-*    Replace sys package
+### 2.5 :  Replace the sys package
 
 ```bash
 cd $SOURCE_ROOT/couchbase/godeps/src/golang.org/x/
@@ -1106,7 +1121,9 @@ mv sys sys_ORIG
 git clone https://github.com/golang/sys.git
 ```
 
-*	Set environment variable
+### 2.5 :  Set environment variables
+
+*	Set environment variable -- all platforms
 
 ```bash
 	export CB_MULTI_GO=0
@@ -1120,7 +1137,7 @@ git clone https://github.com/golang/sys.git
 	export LD_LIBRARY_PATH=$SOURCE_ROOT/couchbase/build/kv_engine:$LD_LIBRARY_PATH
 ```
 
-*	Install go tool yacc
+### 2.6 :  Install go tool yacc
 
 ```bash
 	export GOPATH=$HOME/go
@@ -1153,7 +1170,8 @@ git clone https://github.com/golang/sys.git
 ```
 
 
-*	Change the following files (SLES 15 only):
+### 2.6 :  Change certain python files (when required -- SLES 15 only)
+
 
 1. `$SOURCE_ROOT/couchbase/kv_engine/testsuite/breakdancer/engine_test.py`
 
@@ -1195,14 +1213,15 @@ EOF
 
 ```
 
-*	Run the make command and start the building procedure
+## Step 3 :  Run the make command and start the building procedure
+
 
 ```bash
 	cd $SOURCE_ROOT/couchbase/
 	make
 ```		
 
-#### Step 4 : Run the test cases using ctest tool
+## Step 4 : Run the test cases using ctest tool
 
 ```bash
 	sudo ldconfig
@@ -1231,7 +1250,7 @@ EOF
 
 
 
-#### Step 5 : Start the server
+## Step 5 : Start the server
 
 *	Use the below command to start Couchbase Server
 
@@ -1241,5 +1260,5 @@ EOF
 
 
 
-##### References:
+#### References:
 http://www.couchbase.com/nosql-databases/couchbase-server
