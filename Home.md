@@ -10,14 +10,14 @@ _**General Notes:**_
 
 * _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writeable directory anywhere you'd like to place it._
 
-#### Step 0: Set up the SOURCE_ROOT environment variable
+## Step 0: Set up the SOURCE_ROOT environment variable
 ```bash
 	export SOURCE_ROOT=/<source_root>/
 ```
 
-#### Step 1 : Install the Dependencies
+## Step 1 : Install the Dependencies
 
-#### 1.1 : Install base Dependencies
+### 1.1 : Install base Dependencies
 
 *   Ubuntu (16.04) Only
 ```bash
