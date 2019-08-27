@@ -1234,8 +1234,8 @@ EOF
 	ctest
 ```    
 	***Note**:
-				As of publishing this recipe, the following errors occur exclusive to z.These are only problems
-				with the written test cases, and do not indicate problems in couch-base itself.
+		As of publishing this recipe, the following errors occur exclusive to z.These are only problems
+		with the written test cases, and do not indicate problems in couch-base itself.
 
      - memcached-timestamp-test: fails if the user is in a timezone other than EDT
 	 -the following tests fail because of incorrect copying of their results into the returned value. The results are copied as little-endian values
