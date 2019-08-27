@@ -1257,44 +1257,45 @@ EOF
 	 	(this is a test-case only issue)
 	 - sometimes ipv6 internet protocol is not configured for SLES12 SP4. If this is the case, the following tests will fail as they test both ipv4 and ipv6
 	 memcached_testapp.default.TransportProtocols/ArithmeticTest
-	 memcached_testapp.default.TransportProtocols/ArithmeticXattrOnTest
-	 memcached_testapp.default.TransportProtocols/BucketTest
-	 memcached_testapp.default.TransportProtocols/ClusterConfigTest
-	 memcached_testapp.default.TransportProtocols/DcpTest
-	 memcached_testapp.default.TransportProtocols/ErrmapTest
-	 memcached_testapp.default.TransportProtocols/GetSetTest
-	 memcached_testapp.default.TransportProtocols/GetSetSnappyOnOffTest
-	 memcached_testapp.default.TransportProtocols/LockTest
-	 memcached_testapp.default.TransportProtocols/NoAutoselectDefaultBucketTest
-	 memcached_testapp.default.TransportProtocols/RemoveTest
-	 memcached_testapp.default.TransportProtocols/SaslTest
-	 memcached_testapp.default.TransportProtocols/StatsTest
-	 memcached_testapp.default.TransportProtocols/NoBucketStatsTest
-	 memcached_testapp.default.TransportProtocols/TouchTest
-	 memcached_testapp.default.TransportProtocols/TuneMcbpSla
-	 memcached_testapp.default.TransportProtocols/WithMetaTest
-	 memcached_testapp.default.TransportProtocols/XattrTest
-	 memcached_testapp.default.TransportProtocols/SaslauthdTest
-	 memcached_testapp.ep.TransportProtocols/ArithmeticTest
-	 memcached_testapp.ep.TransportProtocols/ArithmeticXattrOnTest
-	 memcached_testapp.ep.TransportProtocols/BucketTest
-	 memcached_testapp.ep.TransportProtocols/ClusterConfigTest
-	 memcached_testapp.ep.TransportProtocols/DcpTest
-	 memcached_testapp.ep.TransportProtocols/ErrmapTest
-	 memcached_testapp.ep.TransportProtocols/GetSetTest
-	 memcached_testapp.ep.TransportProtocols/GetSetSnappyOnOffTest
-	 memcached_testapp.ep.TransportProtocols/LockTest
-	 memcached_testapp.ep.TransportProtocols/MiscTest
-	 memcached_testapp.ep.TransportProtocols/NoAutoselectDefaultBucketTest
-	 memcached_testapp.ep.TransportProtocols/RemoveTest
-	 memcached_testapp.ep.TransportProtocols/SaslTest
-	 memcached_testapp.ep.TransportProtocols/StatsTest
-	 memcached_testapp.ep.TransportProtocols/NoBucketStatsTest
-	 memcached_testapp.ep.TransportProtocols/TouchTest
-	 memcached_testapp.ep.TransportProtocols/TuneMcbpSla
-	 memcached_testapp.ep.TransportProtocols/WithMetaTest
-	 memcached_testapp.ep.TransportProtocols/XattrTest
-	 memcached_testapp.ep.TransportProtocols/SaslauthdTest
+	         memcached_testapp.default.TransportProtocols/ArithmeticXattrOnTest
+	         memcached_testapp.default.TransportProtocols/BucketTest
+	         memcached_testapp.default.TransportProtocols/ClusterConfigTest
+	         memcached_testapp.default.TransportProtocols/DcpTest
+	         memcached_testapp.default.TransportProtocols/ErrmapTest
+	         memcached_testapp.default.TransportProtocols/GetSetTest
+	         memcached_testapp.default.TransportProtocols/GetSetSnappyOnOffTest
+	         memcached_testapp.default.TransportProtocols/LockTest
+	         memcached_testapp.default.TransportProtocols/NoAutoselectDefaultBucketTest
+	         memcached_testapp.default.TransportProtocols/RemoveTest
+	         memcached_testapp.default.TransportProtocols/SaslTest
+	         memcached_testapp.default.TransportProtocols/StatsTest
+	         memcached_testapp.default.TransportProtocols/NoBucketStatsTest
+	         memcached_testapp.default.TransportProtocols/TouchTest
+	         memcached_testapp.default.TransportProtocols/TuneMcbpSla
+	         memcached_testapp.default.TransportProtocols/WithMetaTest
+	         memcached_testapp.default.TransportProtocols/XattrTest
+	         memcached_testapp.default.TransportProtocols/SaslauthdTest
+	         memcached_testapp.ep.TransportProtocols/ArithmeticTest
+	         memcached_testapp.ep.TransportProtocols/ArithmeticXattrOnTest
+	         memcached_testapp.ep.TransportProtocols/BucketTest
+	         memcached_testapp.ep.TransportProtocols/ClusterConfigTest
+	         memcached_testapp.ep.TransportProtocols/DcpTest
+	         memcached_testapp.ep.TransportProtocols/ErrmapTest
+	         memcached_testapp.ep.TransportProtocols/GetSetTest
+	         memcached_testapp.ep.TransportProtocols/GetSetSnappyOnOffTest
+	         memcached_testapp.ep.TransportProtocols/LockTest
+	         memcached_testapp.ep.TransportProtocols/MiscTest
+	         memcached_testapp.ep.TransportProtocols/NoAutoselectDefaultBucketTest
+	         memcached_testapp.ep.TransportProtocols/RemoveTest
+	         memcached_testapp.ep.TransportProtocols/SaslTest
+	         memcached_testapp.ep.TransportProtocols/StatsTest
+	         memcached_testapp.ep.TransportProtocols/NoBucketStatsTest
+	         memcached_testapp.ep.TransportProtocols/TouchTest
+	         memcached_testapp.ep.TransportProtocols/TuneMcbpSla
+	         memcached_testapp.ep.TransportProtocols/WithMetaTest
+	         memcached_testapp.ep.TransportProtocols/XattrTest
+	         memcached_testapp.ep.TransportProtocols/SaslauthdTest
+
 
 
 
