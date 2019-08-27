@@ -21,7 +21,7 @@ _**General Notes:**_
 
 *   Ubuntu (16.04) Only
 ```bash
-	sudo apt-get update && sudo apt-get install autoconf automake check cmake curl flex gcc-5 git g++-5 libcurl4-openssl-dev libevent-dev libglib2.0-dev libncurses5-dev libsnappy-dev libssl-dev libtool libxml2-utils make openssl pkg-config python python-dev ruby sqlite3 subversion tar unixodbc unixodbc-dev vim wget xsltproc golang-1.10 xinetd
+	sudo apt-get update && sudo apt-get install autoconf automake check cmake curl flex gcc-5 git g++-5 libcurl4-openssl-dev libevent-dev libglib2.0-dev libncurses5-dev libsnappy-dev libssl-dev libtool libxml2-utils make openssl pkg-config python python-dev ruby sqlite3 subversion tar unixodbc unixodbc-dev vim wget xsltproc golang-1.10 patch xinetd
 	sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-5 40
 	sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-5 40
 	export PATH=/usr/lib/go-1.10/bin:$PATH
@@ -29,7 +29,7 @@ _**General Notes:**_
 
 *   Ubuntu (18.04) Only
 ```bash
-	sudo apt-get update && sudo apt-get install autoconf automake check cmake curl flex gcc-5 git g++-5 libcurl4-gnutls-dev libevent-dev libglib2.0-dev libncurses5-dev libsnappy-dev libssl1.0-dev libtool libxml2-utils make openssl pkg-config python python-dev ruby sqlite3 subversion tar unixodbc unixodbc-dev vim wget xsltproc golang-1.10 xinetd
+	sudo apt-get update && sudo apt-get install autoconf automake check cmake curl flex gcc-5 git g++-5 libcurl4-gnutls-dev libevent-dev libglib2.0-dev libncurses5-dev libsnappy-dev libssl1.0-dev libtool libxml2-utils make openssl pkg-config python python-dev ruby sqlite3 subversion tar unixodbc unixodbc-dev vim wget xsltproc golang-1.10 patch xinetd
 	sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-5 40
 	sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-5 40
 	export PATH=/usr/lib/go-1.10/bin:$PATH
@@ -41,7 +41,7 @@ _**General Notes:**_
 
 ```bash
 		export LD_LIBRARY_PATH=/usr/local/lib64/:/usr/lib64:/usr/local/lib/:/usr/lib/
-		sudo yum install autoconf automake bzip2 bzip2-devel check check-devel cmake curl flex git java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkgconfig python python-devel ruby ruby-devel snappy-devel sqlite-devel subversion tar unixODBC vim wget xinetd golang gcc gcc-c++
+		sudo yum install autoconf automake bzip2 bzip2-devel check check-devel cmake curl flex git java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkgconfig python python-devel ruby ruby-devel snappy-devel sqlite-devel subversion tar unixODBC vim wget xinetd golang patch gcc gcc-c++
 ```
 
 *	SLES (12 SP4) Only
@@ -323,6 +323,7 @@ EOF
 	* Install Flatbuffers
 
 ```bash
+	cd flatbuffers
 	cmake -G "Unix Makefiles"
 	make && export PATH=$PATH:`pwd`
 	sudo make install
@@ -493,15 +494,16 @@ cd $SOURCE_ROOT
 cat <<EOF | patch -p0
 +++ couchbase/forestdb/utils/debug.cc
 @@ -89,6 +89,8 @@
-  ucontext_t *u = (ucontext_t *)context;
+     ucontext_t *u = (ucontext_t *)context;
  #ifdef REG_RIP // Test if the Program Counter is 64 bits
-  unsigned char *pc = (unsigned char *)u->uc_mcontext.gregs[REG_RIP];
+     unsigned char *pc = (unsigned char *)u->uc_mcontext.gregs[REG_RIP];
 +#elif __s390x__
 +    unsigned char *pc = (unsigned char *)u->uc_mcontext.psw.addr;
  #else // 32 bit machine, PC is stored in %eip register
-  unsigned char *pc = (unsigned char *)u->uc_mcontext.gregs[REG_EIP];
+     unsigned char *pc = (unsigned char *)u->uc_mcontext.gregs[REG_EIP];
  #endif // REG_RIP for 64-bit machines
 EOF
+
 
 
 ```
@@ -513,13 +515,13 @@ cd $SOURCE_ROOT
 cat <<EOF | patch -p0
 +++ couchbase/platform/CMakeLists.txt
 @@ -187,7 +187,6 @@
- src/cbassert.c
- src/checked_snprintf.cc
- src/crc32c.cc
--src/crc32c_sse4_2.cc
- src/crc32c_private.h
- src/getopt.cc
- src/global_new_replacement.cc
+                             src/cbassert.c
+                             src/checked_snprintf.cc
+                             src/crc32c.cc
+-                            src/crc32c_sse4_2.cc
+                             src/crc32c_private.h
+                             src/getopt.cc
+                             src/global_new_replacement.cc
 EOF
 
 
@@ -600,14 +602,14 @@ cd $SOURCE_ROOT
 cat <<EOF | patch -p0
 +++ couchbase/platform/tests/CMakeLists.txt
 @@ -5,7 +5,7 @@
-ADD_SUBDIRECTORY(checked_snprintf)
-ADD_SUBDIRECTORY(cjson)
-ADD_SUBDIRECTORY(corestore)
+ ADD_SUBDIRECTORY(checked_snprintf)
+ ADD_SUBDIRECTORY(cjson)
+ ADD_SUBDIRECTORY(corestore)
 -ADD_SUBDIRECTORY(crc32)
 +#ADD_SUBDIRECTORY(crc32)
-ADD_SUBDIRECTORY(dirutils)
-ADD_SUBDIRECTORY(gethrtime)
-ADD_SUBDIRECTORY(gettimeofday)
+ ADD_SUBDIRECTORY(dirutils)
+ ADD_SUBDIRECTORY(gethrtime)
+ ADD_SUBDIRECTORY(gettimeofday)
 EOF
 
 
@@ -619,26 +621,26 @@ EOF
 cd $SOURCE_ROOT
 cat <<EOF | patch -p0
 +++ couchbase/goproj/src/github.com/couchbase/indexing/secondary/memdb/skiplist/skiplist.go
-@@ -74,12 +74,13 @@ func NewWithConfig(cfg Config) *Skiplist {
-		}
-
-		if cfg.UseMemoryMgmt {
--               s.freeNode = func(n *Node) {
--                       if Debug {
--                               debugMarkFree(n)
--                       }
--                       cfg.Free(unsafe.Pointer(n))
--               }
-+                s.freeNode = func(*Node) {}
-+       //      s.freeNode = func(n *Node) {
-+       //              if Debug {
-+       //                      debugMarkFree(n)
-+       //              }
-+       //              cfg.Free(unsafe.Pointer(n))
-+       //      }
-		} else {
-				s.freeNode = func(*Node) {}
-		}
+@@ -74,12 +74,13 @@
+ 	}
+ 
+ 	if cfg.UseMemoryMgmt {
+-		s.freeNode = func(n *Node) {
+-			if Debug {
+-				debugMarkFree(n)
+-			}
+-			cfg.Free(unsafe.Pointer(n))
+-		}
++		s.freeNode = func(*Node) {}
++		//s.freeNode = func(n *Node) {
++		//	if Debug {
++		//		debugMarkFree(n)
++		//	}
++		//	cfg.Free(unsafe.Pointer(n))
++		//}
+ 	} else {
+ 		s.freeNode = func(*Node) {}
+ 	}
 EOF
 
 
@@ -651,14 +653,14 @@ cd $SOURCE_ROOT
 cat <<EOF | patch -p0
 +++ couchbase/kv_engine/daemon/subdocument_validators.cc
 @@ -435,7 +435,7 @@
-
-if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
-     (req->request.keylen == 0) ||
-- (req->request.bodylen < minimum_body_len) ||
-+	(htonl(__bswap_32(req->request.bodylen)) < minimum_body_len) ||
-    (req->request.datatype != PROTOCOL_BINARY_RAW_BYTES)) {
-      return PROTOCOL_BINARY_RESPONSE_EINVAL;
-    }
+ 
+     if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
+         (req->request.keylen == 0) ||
+-        (req->request.bodylen < minimum_body_len) ||
++        (htonl(__bswap_32(req->request.bodylen)) < minimum_body_len) ||
+         (req->request.datatype != PROTOCOL_BINARY_RAW_BYTES)) {
+         return PROTOCOL_BINARY_RESPONSE_EINVAL;
+     }
 EOF
 
 
@@ -752,18 +754,19 @@ EOF
 cd $SOURCE_ROOT
 cat <<EOF | patch -p0
 +++ couchbase/tlm/cmake/Modules/CBDownloadDeps.cmake
-@@ -269,11 +269,7 @@
-       SET (_gofile "go${GOVERSION}.freebsd-amd64.tar.gz")
-    ELSE ()
-       # Presumed Linux
--      SET (_gofile "go${GOVERSION}.linux-amd64.tar.gz")
-+      IF  (_arch STREQUAL "s390x")
-+         SET (_gofile "go${GOVERSION}.linux-s390x.tar.gz")
-+      ELSE ()
-+         SET (_gofile "go${GOVERSION}.linux-amd64.tar.gz")
-+      ENDIF ()
-    SET (_cachefile "${CB_DOWNLOAD_DEPS_CACHE}/${_gofile}")
-    IF (NOT EXISTS "${_cachefile}")
+@@ -269,7 +269,11 @@
+       SET (_gofile "go${GOVERSION}.freebsd-amd64.tar.gz")
+     ELSE ()
+       # Presumed Linux
+-      SET (_gofile "go${GOVERSION}.linux-amd64.tar.gz")
++      IF (_arch STREQUAL "s390x")
++        SET (_gofile "go${GOVERSION}.linux-s390x.tar.gz")
++      ELSE ()
++        SET (_gofile "go${GOVERSION}.linux-amd64.tar.gz")
++      ENDIF ()
+     ENDIF ()
+     SET (_cachefile "${CB_DOWNLOAD_DEPS_CACHE}/${_gofile}")
+     IF (NOT EXISTS "${_cachefile}")
 EOF
 
 
@@ -1018,17 +1021,17 @@ EOF
 cd $SOURCE_ROOT
 cat <<EOF | patch -p0
 +++ couchbase/tlm/cmake/Modules/FindCouchbaseLibevent.cmake
-@@ -45,8 +44,11 @@ macro(get_directory _dirname filename)
-			 get_filename_component(${_dirname} ${resolved} DIRECTORY)
-		   endif ()
-		 endmacro(get_directory _dirname filename)
+@@ -44,7 +44,10 @@
+     get_filename_component(${_dirname} ${resolved} DIRECTORY)
+   endif ()
+ endmacro(get_directory _dirname filename)
 -
 +set(LIBEVENT_INCLUDE_DIR /usr/include)
 +set(LIBEVENT_EXTRA_LIB /usr/lib/s390x-linux-gnu/libevent_extra.so)
 +set(LIBEVENT_CORE_LIB /usr/lib/s390x-linux-gnu/libevent_core.so)
 +set(LIBEVENT_THREAD_LIB /usr/lib/s390x-linux-gnu/libevent_pthreads.so)
  set(_libevent_exploded ${CMAKE_BINARY_DIR}/tlm/deps/libevent.exploded)
-EOF
+ set(_libevent_library_dir ${CMAKE_INSTALL_PREFIX})
 
 
 ```
@@ -1132,7 +1135,7 @@ git clone https://github.com/golang/sys.git
 ```
 
 
-*	Set environment variable (Ubuntu only)
+*	Set environment variable (Ubuntu 16.04 only)
 
 ```bash
 	export LD_LIBRARY_PATH=/usr/local/lib64/:/usr/lib:/usr/lib64:/usr/local/lib/
@@ -1235,7 +1238,8 @@ EOF
 				with the written test cases, and do not indicate problems in couch-base itself.
 
      - memcached-timestamp-test: fails if the user is in a timezone other than EDT
-	 -the following tests fail because of incorrect copying of their results into the returned value
+	 -the following tests fail because of incorrect copying of their results into the returned value. The results are copied as little-endian values
+	 	int a big-endian 64-bit word
 	         ep_testsuite.value_eviction.comp_off
 	         ep_testsuite.value_eviction.comp_passive
 	         ep_testsuite.value_eviction.comp_active
@@ -1245,10 +1249,52 @@ EOF
 	         ep_testsuite.ephemeral.comp_off
 	         ep_testsuite.ephemeral.comp_passive
 	         ep_testsuite.ephemeral.comp_active
-	 - cbsasl-password-database fails on Ubuntu as the cyrpto algorithm being tested is not available there
-	 - memcached-auditconfig-test fails when json does not throw an exception when creating a string on a non-existant component -- this may not require an exception
+	 - cbsasl-password-database fails on Ubuntu 18.04 as the cyrpto algorithm being tested -- HMAC (SHA512) -- is not distributed in Ubuntu 18.04
+	 - memcached-auditconfig-test fails when json does not throw an exception when creating a string on a non-existant component -- this may not require an exception, 
+	 	and so is not a genuine failure
 	 - memcached_testapp.default.TransportProtocols/LegacyUsersTest fails on Ubuntu 18.04, as SCRAM-SH1 is no longer distributed (other algorithms are available)
 	 - memcached_testapp.(default & ep).TransportProtocols/XattrTest fail because they compare a little-endian crc32c result to the system crc32c, which is big-endian
+	 	(this is a test-case only issue)
+	 - sometimes ipv6 internet protocol is not configured for SLES12 SP4. If this is the case, the following tests will fail as they test both ipv4 and ipv6
+	 memcached_testapp.default.TransportProtocols/ArithmeticTest
+	 memcached_testapp.default.TransportProtocols/ArithmeticXattrOnTest
+	 memcached_testapp.default.TransportProtocols/BucketTest
+	 memcached_testapp.default.TransportProtocols/ClusterConfigTest
+	 memcached_testapp.default.TransportProtocols/DcpTest
+	 memcached_testapp.default.TransportProtocols/ErrmapTest
+	 memcached_testapp.default.TransportProtocols/GetSetTest
+	 memcached_testapp.default.TransportProtocols/GetSetSnappyOnOffTest
+	 memcached_testapp.default.TransportProtocols/LockTest
+	 memcached_testapp.default.TransportProtocols/NoAutoselectDefaultBucketTest
+	 memcached_testapp.default.TransportProtocols/RemoveTest
+	 memcached_testapp.default.TransportProtocols/SaslTest
+	 memcached_testapp.default.TransportProtocols/StatsTest
+	 memcached_testapp.default.TransportProtocols/NoBucketStatsTest
+	 memcached_testapp.default.TransportProtocols/TouchTest
+	 memcached_testapp.default.TransportProtocols/TuneMcbpSla
+	 memcached_testapp.default.TransportProtocols/WithMetaTest
+	 memcached_testapp.default.TransportProtocols/XattrTest
+	 memcached_testapp.default.TransportProtocols/SaslauthdTest
+	 memcached_testapp.ep.TransportProtocols/ArithmeticTest
+	 memcached_testapp.ep.TransportProtocols/ArithmeticXattrOnTest
+	 memcached_testapp.ep.TransportProtocols/BucketTest
+	 memcached_testapp.ep.TransportProtocols/ClusterConfigTest
+	 memcached_testapp.ep.TransportProtocols/DcpTest
+	 memcached_testapp.ep.TransportProtocols/ErrmapTest
+	 memcached_testapp.ep.TransportProtocols/GetSetTest
+	 memcached_testapp.ep.TransportProtocols/GetSetSnappyOnOffTest
+	 memcached_testapp.ep.TransportProtocols/LockTest
+	 memcached_testapp.ep.TransportProtocols/MiscTest
+	 memcached_testapp.ep.TransportProtocols/NoAutoselectDefaultBucketTest
+	 memcached_testapp.ep.TransportProtocols/RemoveTest
+	 memcached_testapp.ep.TransportProtocols/SaslTest
+	 memcached_testapp.ep.TransportProtocols/StatsTest
+	 memcached_testapp.ep.TransportProtocols/NoBucketStatsTest
+	 memcached_testapp.ep.TransportProtocols/TouchTest
+	 memcached_testapp.ep.TransportProtocols/TuneMcbpSla
+	 memcached_testapp.ep.TransportProtocols/WithMetaTest
+	 memcached_testapp.ep.TransportProtocols/XattrTest
+	 memcached_testapp.ep.TransportProtocols/SaslauthdTest
 
 
 
