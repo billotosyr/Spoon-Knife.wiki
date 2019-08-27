@@ -1256,7 +1256,8 @@ EOF
 	 - memcached_testapp.(default & ep).TransportProtocols/XattrTest fail because they compare a little-endian crc32c result to the system crc32c, which is big-endian
 	 	(this is a test-case only issue)
 	 - sometimes ipv6 internet protocol is not configured for SLES12 SP4. 
-	   If this is the case, the following tests will fail as they test both ipv4 and ipv6 (this is not exclusive to z)
+	   If this is the case, the following tests will fail as they test both ipv4 and ipv6
+	   (this is not exclusive to z)
 	         memcached_testapp.default.TransportProtocols/ArithmeticTest
 	         memcached_testapp.default.TransportProtocols/ArithmeticXattrOnTest
 	         memcached_testapp.default.TransportProtocols/BucketTest
