@@ -12,7 +12,7 @@ _**General Notes:**_
 
 ## Step 0: Set up the SOURCE_ROOT environment variable
 ```bash
-	export SOURCE_ROOT=/<source_root>/
+  export SOURCE_ROOT=/<source_root>/
 ```
 
 ## Step 1 : Install the Dependencies
@@ -79,47 +79,47 @@ In the following, if asked, choose to trust the key temporarily
 			**gcc**(5.5.0)
 
 ```bash
-	cd $SOURCE_ROOT
-	wget http://ftp.gnu.org/gnu/gcc/gcc-5.5.0/gcc-5.5.0.tar.gz
-	tar -xzf gcc-5.5.0.tar.gz && cd gcc-5.5.0
-	./contrib/download_prerequisites
-	mkdir build && cd build/
-	../configure --disable-multilib --disable-checking --enable-languages=c,c++ --enable-multiarch --enable-shared --enable-threads=posix --without-included-gettext --with-system-zlib --prefix=/usr/local
-	make && sudo make install
+  cd $SOURCE_ROOT
+  wget http://ftp.gnu.org/gnu/gcc/gcc-5.5.0/gcc-5.5.0.tar.gz
+  tar -xzf gcc-5.5.0.tar.gz && cd gcc-5.5.0
+  ./contrib/download_prerequisites
+  mkdir build && cd build/
+  ../configure --disable-multilib --disable-checking --enable-languages=c,c++ --enable-multiarch --enable-shared --enable-threads=posix --without-included-gettext --with-system-zlib --prefix=/usr/local
+  make && sudo make install
 ```
 	*	For RHEL (7.5, 7.6, 7.7) only
 ```bash
-	sudo mv /usr/bin/gcc /usr/bin/gcc-4.8.5
-	sudo mv /usr/bin/g++ /usr/bin/g++-4.8.5
-	sudo mv /usr/bin/c++ /usr/bin/c++-4.8.5
-	sudo rm /usr/bin/cc
+  sudo mv /usr/bin/gcc /usr/bin/gcc-4.8.5
+  sudo mv /usr/bin/g++ /usr/bin/g++-4.8.5
+  sudo mv /usr/bin/c++ /usr/bin/c++-4.8.5
+  sudo rm /usr/bin/cc
 ```
 	*	For RHEL 8 only
 ```bash
-	sudo mv /usr/bin/gcc /usr/bin/gcc-8.2.1
-	sudo mv /usr/bin/g++ /usr/bin/g++-8.2.1
-	sudo mv /usr/bin/c++ /usr/bin/c++-8.2.1
-	sudo rm /usr/bin/cc
+  sudo mv /usr/bin/gcc /usr/bin/gcc-8.2.1
+  sudo mv /usr/bin/g++ /usr/bin/g++-8.2.1
+  sudo mv /usr/bin/c++ /usr/bin/c++-8.2.1
+  sudo rm /usr/bin/cc
 ```
 
 
 	*	For SLES 12 SP4 only
 ```bash
-	sudo rm /usr/bin/gcc
-	sudo rm /usr/bin/g++
-	sudo rm /usr/bin/c++
-	sudo rm /usr/bin/cc
+  sudo rm /usr/bin/gcc
+  sudo rm /usr/bin/g++
+  sudo rm /usr/bin/c++
+  sudo rm /usr/bin/cc
 ```
 	*	For RHEL (7.5, 7.6, 7.7, 8) and SLES 12 SP4 only
 ```bash
-	sudo update-alternatives --install /usr/bin/cc cc /usr/local/bin/gcc 40
-	sudo update-alternatives --install /usr/bin/gcc gcc /usr/local/bin/gcc 40
-	sudo update-alternatives --install /usr/bin/g++ g++ /usr/local/bin/g++ 40
-	sudo update-alternatives --install /usr/bin/c++ c++ /usr/local/bin/c++ 40
-	export CC=/usr/local/bin/s390x-ibm-linux-gnu-gcc
-	export CXX=/usr/local/bin/s390x-ibm-linux-gnu-g++
-	sudo /sbin/ldconfig
-	gcc --version
+  sudo update-alternatives --install /usr/bin/cc cc /usr/local/bin/gcc 40
+  sudo update-alternatives --install /usr/bin/gcc gcc /usr/local/bin/gcc 40
+  sudo update-alternatives --install /usr/bin/g++ g++ /usr/local/bin/g++ 40
+  sudo update-alternatives --install /usr/bin/c++ c++ /usr/local/bin/c++ 40
+  export CC=/usr/local/bin/s390x-ibm-linux-gnu-gcc
+  export CXX=/usr/local/bin/s390x-ibm-linux-gnu-g++
+  sudo /sbin/ldconfig
+  gcc --version
 ```
 		_**Note:** `gcc --version should show `5.5.0`._
 		
