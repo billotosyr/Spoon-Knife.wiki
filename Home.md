@@ -128,16 +128,16 @@ In the following, if asked, choose to trust the key temporarily
 *	SLES (12 SP4) only, install check 0.12.0:
 
 ```bash
-		wget https://github.com/libcheck/check/releases/download/0.12.0/check-0.12.0.tar.gz
-		tar -xvf check-0.12.0.tar.gz
-		autoreconf --install
-		cd check-0.12.0
-		./configure
-		make
-		make check
-		sudo make install
-		hash -r
-		sudo ldconfig
+  wget https://github.com/libcheck/check/releases/download/0.12.0/check-0.12.0.tar.gz
+  tar -xvf check-0.12.0.tar.gz
+  autoreconf --install
+  cd check-0.12.0
+  ./configure
+  make
+  make check
+  sudo make install
+  hash -r
+  sudo ldconfig
 ```
 
 *	Build openssl (Ubuntu 18.04 RHEL (7.5, 7.6, 7.7, 8.0), and SLES 12 SP4 only)
