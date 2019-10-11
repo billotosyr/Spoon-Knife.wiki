@@ -1,8 +1,8 @@
-# Building Couchbase
+# Building Couchbase 6.0.2
 
-The instructions provided below specify the steps to build Couchbase version 6.0.0 on IBM z Systems for following distributions:
+The instructions provided below specify the steps to build Couchbase version 6.0.2 on IBM z Systems for following distributions:
 
-* Ubuntu (16.04, 18.04), RHEL (7.5, 7.6), SLES (12 SP4), SLES (15)
+* Ubuntu (16.04, 18.04), RHEL (7.5, 7.6, 7.7, 8), SLES (12 SP4)
 
 _**General Notes:**_  
 
@@ -36,12 +36,23 @@ _**General Notes:**_
 ```
 
 
-*	RHEL (7.5, 7.6) Only
+*	RHEL (7.5, 7.6, 7.7) Only
 
 
 ```bash
 		export LD_LIBRARY_PATH=/usr/local/lib64/:/usr/lib64:/usr/local/lib/:/usr/lib/
 		sudo yum install autoconf automake bzip2 bzip2-devel check check-devel cmake curl flex git java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkgconfig python python-devel ruby ruby-devel snappy-devel sqlite-devel subversion tar unixODBC vim wget xinetd golang patch gcc gcc-c++
+```
+
+*	RHEL 8 Only
+
+
+```bash
+		export LD_LIBRARY_PATH=/usr/local/lib
+		export LD_RUN_PATH=/usr/lib:/usr/local/lib
+		sudo yum install autoconf automake bzip2 bzip2-devel check check-devel cmake curl flex git java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkgconfig python2 ruby ruby-devel sqlite-devel subversion tar unixODBC vim wget xinetd golang patch gcc gcc-c++
+		sudo ln -s /usr/bin/python2.7 /usr/bin/python
+		sudo yum remove snappy
 ```
 
 *	SLES (12 SP4) Only
@@ -58,31 +69,12 @@ In the following, if asked, choose to trust the key temporarily
 		sudo zypper install go
 ```
 
-*	SLES (15) Only
-
-```bash
-		export LD_LIBRARY_PATH=/usr/lib64:/usr/local/lib64:/usr/local/lib/:/usr/lib/:$SOURCE_ROOT/couchbase/install/lib/:$LD_LIBRARY_PATH
-		export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/root/couchbase/couchbase/build/kv_engine
-		sudo zypper install autoconf automake cmake curl flex git-core libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkg-config snappy-devel sqlite3-devel subversion lz4 python python-devel python-xml ruby ruby-devel tar unixODBC unixODBC-devel vim wget gcc gcc-c++
-		
-In the following, if asked, choose to trust the key temporarily
-			
-		sudo zypper addrepo https://download.opensuse.org/repositories/devel:languages:go/SLE_15/devel:languages:go.repo
-		sudo zypper install go
-
-In the following, if asked, choose to ignore signature verification
-
-		cd $SOURCE_ROOT
-		wget http://download.opensuse.org/repositories/devel:/tools/SLE_15/s390x/patch-2.7.6-64.d_t.3.s390x.rpm
-		sudo zypper install ./patch-2.7.6-64.d_t.3.s390x.rpm
-```
-
 *	All platforms
 		**Note:** `python -V` should show `2.7._` 
 
 ### 1.2 : Install gcc (when required)
 
-*	For RHEL (7.5, 7.6) and SLES 12 SP4 and SLES 15 only, install following additional dependency:
+*	For RHEL (7.5, 7.6, 7.7, 8) and SLES 12 SP4 only, install following additional dependency:
 
 			**gcc**(5.5.0)
 
@@ -95,21 +87,30 @@ In the following, if asked, choose to ignore signature verification
 	../configure --disable-multilib --disable-checking --enable-languages=c,c++ --enable-multiarch --enable-shared --enable-threads=posix --without-included-gettext --with-system-zlib --prefix=/usr/local
 	make && sudo make install
 ```
-	*	For RHEL (7.5, 7.6) only
+	*	For RHEL (7.5, 7.6, 7.7) only
 ```bash
 	sudo mv /usr/bin/gcc /usr/bin/gcc-4.8.5
 	sudo mv /usr/bin/g++ /usr/bin/g++-4.8.5
 	sudo mv /usr/bin/c++ /usr/bin/c++-4.8.5
 	sudo rm /usr/bin/cc
 ```
-	*	For SLES 15 and 12 SP4 only
+	*	For RHEL 8 only
+```bash
+	sudo mv /usr/bin/gcc /usr/bin/gcc-8.2.1
+	sudo mv /usr/bin/g++ /usr/bin/g++-8.2.1
+	sudo mv /usr/bin/c++ /usr/bin/c++-8.2.1
+	sudo rm /usr/bin/cc
+```
+
+
+	*	For SLES 12 SP4 only
 ```bash
 	sudo rm /usr/bin/gcc
 	sudo rm /usr/bin/g++
 	sudo rm /usr/bin/c++
 	sudo rm /usr/bin/cc
 ```
-	*	For RHEL (7.5, 7.6) and SLES 12 SP4 and SLES 15 only
+	*	For RHEL (7.5, 7.6, 7.7, 8) and SLES 12 SP4 only
 ```bash
 	sudo update-alternatives --install /usr/bin/cc cc /usr/local/bin/gcc 40
 	sudo update-alternatives --install /usr/bin/gcc gcc /usr/local/bin/gcc 40
@@ -124,12 +125,13 @@ In the following, if asked, choose to ignore signature verification
 		
 ### 1.3: Install Additional Dependencies (when required)
 
-*	SLES (15 and 12 SP4) only, install check 0.12.0:
+*	SLES (12 SP4) only, install check 0.12.0:
 
 ```bash
 		wget https://github.com/libcheck/check/releases/download/0.12.0/check-0.12.0.tar.gz
 		tar -xvf check-0.12.0.tar.gz
 		autoreconf --install
+		cd check-0.12.0
 		./configure
 		make
 		make check
@@ -138,7 +140,7 @@ In the following, if asked, choose to ignore signature verification
 		sudo ldconfig
 ```
 
-*	Build openssl (Ubuntu 18.04 RHEL (7.5, 7.6), and SLES 15 and 12 SP4 only)
+*	Build openssl (Ubuntu 18.04 RHEL (7.5, 7.6, 7.7, 8.0), and SLES 12 SP4 only)
 
 ```bash
   cd $SOURCE_ROOT
@@ -150,14 +152,18 @@ In the following, if asked, choose to ignore signature verification
   make && sudo make install
 ```		
 
-*	For SLES 15 only
+*	RHEL 8 only
 
 ```bash
+  sudo mv /usr/lib64/libcrypto.so /usr/lib64/backlibcrypto.soback
+  sudo mv /usr/lib64/libssl.so /usr/lib64/backlibssl.soback
   sudo ln -s /usr/lib/libcrypto.so.1.0.0 /usr/lib64/libcrypto.so
   sudo ln -s /usr/lib/libssl.so.1.0.0 /usr/lib64/libssl.so
+  export OPENSSL_DIR=/root/couchbase/openssl-1.0.2h
 ```
 
-*	Update cmake (RHEL 7.5, 7.6 Only)
+
+*	Update cmake (RHEL 7.5, 7.6, 7.7 Only)
 
 ```bash
   cd $SOURCE_ROOT
@@ -169,21 +175,21 @@ In the following, if asked, choose to ignore signature verification
   hash -r
 ```
 
-*	For SLES 12 SP4 only, build Lz4, Snappy, Libevent, and Curl:
+*	Install additional dependencies: Lz4, Snappy, Libevent, and Curl:
 
-*	Build Lz4
+*	For SLES 12 SP4 only, Build Lz4
 
 ```bash
   cd $SOURCE_ROOT
   wget https://github.com/lz4/lz4/archive/v1.8.1.2.tar.gz
   tar -xvf v1.8.1.2.tar.gz
-  cd v1.8.1.2
+  cd lz4-1.8.1.2
   make
   sudo make install
   hash -r
 ```
 
-*	Build Snappy
+*	For SLES 12 SP4 and RHEL 8 only, Build Snappy
 
 ```bash
   cd $SOURCE_ROOT
@@ -191,12 +197,12 @@ In the following, if asked, choose to ignore signature verification
   cd snappy
   git checkout 1.1.5
   mkdir build
-  cd build && cmake ../ &&. make
+  cd build && cmake ../ && make
   sudo make install
   hash -r
 ```
 
-*	Build Libevent
+*	For SLES 12 SP4 and RHEL 8 only, Build Libevent
 
 ```bash
   cd $SOURCE_ROOT
@@ -208,7 +214,7 @@ In the following, if asked, choose to ignore signature verification
   sudo make install
 ```
 
-*	Build Curl
+*	For SLES 12 SP4 only Build Curl
 
 ```bash
   cd $SOURCE_ROOT
@@ -223,21 +229,23 @@ In the following, if asked, choose to ignore signature verification
 
 ### 1.4 : Install  Java (when required)
 
-*   Install Java (Ubuntu 16.04, 18.04 and SLES 12 SP4 and 15 Only)
+*   Install Java (Ubuntu 16.04, 18.04 and SLES 12 SP4 Only)
 
-		Download the Java SDK 8 Installable package for Linux on z Systems 64-bit from here
-		(https://developer.ibm.com/javasdk/downloads/sdk8/)
-		and use the command below to install java
-		
 ```bash
-  cd $SOURCE_ROOT
-  chmod +x ibm-java-s390x-sdk-8.0-5.36.bin
-  sudo ./ibm-java-s390x-sdk-8.0-5.36.bin
-  export JAVA_HOME=<path_to_java_installation_directory>
-  export PATH=$JAVA_HOME/bin:$PATH
+cd $SOURCE_ROOT
+cat <<EOF > installer.properties
+LICENSE_ACCEPTED=TRUE
+USER_INSTALL_DIR=/opt/ibm/java-s390x-80
+-fileOverwrite_/opt/ibm/java-s390x-80/_uninstall/uninstall.lax=Yes
+EOF
+wget http://public.dhe.ibm.com/ibmdl/export/pub/systems/cloud/runtimes/java/8.0.5.37/linux/s390x/ibm-java-s390x-sdk-8.0-5.37.bin
+chmod +x ibm-java-s390x-sdk-8.0-5.37.bin
+sudo ./ibm-java-s390x-sdk-8.0-5.37.bin -i silent
+export JAVA_HOME=/opt/ibm/java-s390x-80
+export PATH=$JAVA_HOME/bin:$PATH
 ```
 
-                _**Note:** `java -version` should show `1.8.0_211`._
+                _**Note:** `java -version` should show `1.8.0_211`
 
 
 
@@ -356,7 +364,7 @@ EOF
 	sudo make install_lib_shared install_include
 ```
 
-*	For SLES 12 SP4 and SLES 15 only
+*	For SLES 12 SP4 only
 	_**Note:** `ls /usr/lib64/libjemalloc.so.2` should show `No such file or directory`_
 	_**If /usr/lib64/libjemalloc.so.2 exists, then do the following**_
 	
@@ -393,25 +401,26 @@ EOF
 
 ## Step 3 : Build and test Couchbase
 
-### 3.1: Clone Couchbase 6.0.0
+### 3.1: Clone Couchbase 6.0.2
 
 *	Create a directory couchbase
 
 ```bash
+	cd $SOURCE_ROOT
 	mkdir -p $SOURCE_ROOT/couchbase
 ```
 
-*	Clone the Couchbase 6.0.0 release using the the manifest file via Repo tool with the _init_ and _sync_ commands
+*	Clone the Couchbase 6.0.2 release using the the manifest file via Repo tool with the _init_ and _sync_ commands
 
 ```bash
 	cd $SOURCE_ROOT/couchbase
 	git config --global user.email your@email.addr
 	git config --global user.name  your_name
-	../repo init -u git://github.com/couchbase/manifest -m released/6.0.0.xml
+	../repo init -u git://github.com/couchbase/manifest -m released/couchbase-server/6.0.2.xml
 	../repo sync
 ```
 
-### 3.2: Patch Files -- all platforms
+### 3.2: Patch Files -- all platforms (unless otherwise indicated)
 
 *	Patch the following files using in-line scripts as shown
 
@@ -569,27 +578,29 @@ cat <<EOF | patch -p0
  #include <cpuid.h>
  #endif
 
-@@ -368,10 +369,10 @@ extern uint32_t crc32c_hw(const uint8_t* buf, size_t len, uint32_t crc_in);
+@@ -368,10 +369,10 @@
  // If SSE4.2 is available then hardware acceleration is used.
  //
  crc32c_function setup_crc32c() {
 -    const uint32_t SSE42 = 0x00100000;
 +//    const uint32_t SSE42 = 0x00100000;
-
-	 crc32c_function f = crc32c_sw;
+ 
+     crc32c_function f = crc32c_sw;
 -
 +/*
  #if defined(WIN32)
-	 std::array<int, 4> registers = {{0,0,0,0}};
-	 __cpuid(registers.data(), 1);
-@@ -383,7 +384,7 @@ crc32c_function setup_crc32c() {
-	 if (registers[2] & SSE42) {
-		 f = crc32c_hw;
-	 }
+     std::array<int, 4> registers = {{0,0,0,0}};
+     __cpuid(registers.data(), 1);
+@@ -383,7 +384,7 @@
+     if (registers[2] & SSE42) {
+         f = crc32c_hw;
+     }
 -
 +*/
-	 return f;
+     return f;
  }
+ 
+
 EOF
 
 
@@ -618,6 +629,7 @@ EOF
 9. `$SOURCE_ROOT/couchbase/goproj/src/github.com/couchbase/indexing/secondary/memdb/skiplist/skiplist.go `
 
 ```bash
+bind 'set disable-completion on'
 cd $SOURCE_ROOT
 cat <<EOF | patch -p0
 +++ couchbase/goproj/src/github.com/couchbase/indexing/secondary/memdb/skiplist/skiplist.go
@@ -642,6 +654,7 @@ cat <<EOF | patch -p0
  		s.freeNode = func(*Node) {}
  	}
 EOF
+bind 'set disable-completion off'
 
 
 ```
@@ -752,7 +765,7 @@ EOF
 
 ```bash
 cd $SOURCE_ROOT
-cat <<EOF | patch -p0
+cat <<'EOF' | patch -p0
 +++ couchbase/tlm/cmake/Modules/CBDownloadDeps.cmake
 @@ -269,7 +269,11 @@
        SET (_gofile "go${GOVERSION}.freebsd-amd64.tar.gz")
@@ -1032,7 +1045,56 @@ cat <<EOF | patch -p0
 +set(LIBEVENT_THREAD_LIB /usr/lib/s390x-linux-gnu/libevent_pthreads.so)
  set(_libevent_exploded ${CMAKE_BINARY_DIR}/tlm/deps/libevent.exploded)
  set(_libevent_library_dir ${CMAKE_INSTALL_PREFIX})
+EOF
 
+```
+
+*	Patch the following files using the in-line scripts as shown (RHEL 8 only)
+
+22. `$SOURCE_ROOT/couchbase/tlm/cmake/Modules/FindCouchbaseLibevent.cmake
+
+```bash
+cd $SOURCE_ROOT
+cat << EOF | patch -p0 -F3
++++ couchbase/tlm/cmake/Modules/FindCouchbaseLibevent.cmake
+@@ -44,7 +44,10 @@
+     get_filename_component(${_dirname} ${resolved} DIRECTORY)
+   endif ()
+ endmacro(get_directory _dirname filename)
+-
++set(LIBEVENT_INCLUDE_DIR /usr/include)
++set(LIBEVENT_EXTRA_LIB /usr/local/lib/libevent_extra.so)
++set(LIBEVENT_CORE_LIB /usr/local/lib/libevent_core.so)
++set(LIBEVENT_THREAD_LIB /usr/local/lib/libevent_pthreads.so)
+ set(_libevent_exploded ${CMAKE_BINARY_DIR}/tlm/deps/libevent.exploded)
+ set(_libevent_library_dir ${CMAKE_INSTALL_PREFIX})
+ 
+EOF
+
+```
+
+23. `$SOURCE_ROOT/couchbase/sigar/src/CMakeLists.txt
+
+```bash
+cd $SOURCE_ROOT
+cat << EOF | patch -p0 -F3
++++ couchbase/sigar/src/CMakeLists.txt
+@@ -11,11 +11,13 @@
+   # Fedora 28+ has removed Sun RPC interface from glibc
+   # https://fedoraproject.org/wiki/Changes/SunRPCRemoval
+   CHECK_INCLUDE_FILES(rpc/rpc.h HAVE_RPC_RPC_H)
++  SET(HAVE_RPC_RPC_H False)
+   IF(NOT HAVE_RPC_RPC_H)
+     INCLUDE(FindPkgConfig)
+     PKG_SEARCH_MODULE(TIRPC libtirpc)
++    SET(TIRPC_FOUND True)
+     IF(TIRPC_FOUND)
+-      SET(SIGAR_LINK_FLAGS \${TIRPC_LDFLAGS})
++      SET(SIGAR_LINK_FLAGS /usr/lib64/libtirpc.so)
+       INCLUDE_DIRECTORIES(${TIRPC_INCLUDE_DIRS})
+     ENDIF(TIRPC_FOUND)
+   ENDIF(NOT HAVE_RPC_RPC_H)
+EOF
 
 ```
 
@@ -1041,8 +1103,9 @@ cat <<EOF | patch -p0
 
 ```bash
 	cd $SOURCE_ROOT/couchbase/godeps/src/github.com/
-	mv boltdb boltdb_ORIG
-	mkdir boltdb
+	sudo mv boltdb boltdb_ORIG
+	sudo mkdir boltdb
+	sudo chmod ugo+rwx boltdb
 	cd boltdb
 	git clone https://github.com/boltdb/bolt.git
 	cd bolt/
@@ -1059,14 +1122,16 @@ cat <<EOF | patch -p0
 	export CC=/usr/bin/gcc
 ```
 
-*	Patch the following file using the in-line script as shown (when required -- SLES 12 SP4, SLES 15, RHEL only)
+
+*	Patch the following file using the in-line script as shown (when required -- SLES 12 SP4, and RHEL only)
 
 1.	`$SOURCE_ROOT/crc32-s390x/Makefile`
 
 
 ```bash
+bind 'set disable-completion on'
 cd $SOURCE_ROOT
-cat <<EOF | patch -p0
+cat <<'EOF' | patch -p0
 +++ crc32-s390x/Makefile
 @@ -1,4 +1,4 @@
 -CFLAGS=-Icrc32-vpmsum
@@ -1084,18 +1149,18 @@ cat <<EOF | patch -p0
  crc32le-vx.o: crc32le-vx.S
 -	$(CC) -c crc32le-vx.S
 +	$(CC) -march=z13 -c crc32le-vx.S
-
-
+ 
  libcrc32_s390x.a: crc32-s390x.o crc32be-vx.o crc32le-vx.o
  	ar rcs $@ $^ 
 EOF
 
-
+bind 'set disable-completion off'
 ```
 
 *	For all platforms
 
 ```bash
+	cd $SOURCE_ROOT/crc32-s390x
 	make && sudo cp crc32-s390x.h /usr/local/include/
 ```
 
@@ -1122,7 +1187,7 @@ EOF
 
 ```bash
 cd $SOURCE_ROOT/couchbase/godeps/src/golang.org/x/
-mv sys sys_ORIG
+sudo mv sys sys_ORIG
 git clone https://github.com/golang/sys.git
 ```
 
@@ -1174,49 +1239,24 @@ git clone https://github.com/golang/sys.git
    sudo ln -sf /usr/lib64/go/1.11/pkg/tool/linux_s390x/goyacc /usr/lib64/go/1.11/pkg/tool/linux_s390x/yacc
 ```
 
+### 3.7:  Install  libtirpc (RHEL 8 only)
 
-### 3.8:  Change certain python files (when required -- SLES 15 only)
-
-
-1. `$SOURCE_ROOT/couchbase/kv_engine/testsuite/breakdancer/engine_test.py`
 
 ```bash
-cd $SOURCE_ROOT
-cat <<EOF | patch -p0
-+++ couchbase/kv_engine/testsuite/breakdancer/engine_test.py
-@@ -185,7 +185,7 @@
-     static engine_test_t tests[]  = {
- 
- """ % fname)
--        for seq in sorted(seq):
-+        for seq in seq:
-             writer.write('        TEST_CASE("%s",\n         %s,\n         test_setup, teardown, NULL, NULL, NULL),\n' % (
-                     ', '.join(a.name for a in seq),
-                     self.testName(seq)))
-EOF
-
+curl -LO https://sourceforge.net/projects/libtirpc/files/libtirpc/1.1.4/libtirpc-1.1.4.tar.bz2/download
+mv download libtirpc-1.1.4.tar.bz2
+tar -xvf libtirpc-1.1.4.tar.bz2
+cd libtirpc-1.1.4/
+./configure
+make
+sudo make install
+sudo cp -P /usr/lib64/libtirpc.* /usr/lib
+sudo cp /root/couchbase/libtirpc-1.1.4/tirpc/rpc/* /usr/include/rpc
+export CPATH=/root/couchbase/libtirpc-1.1.4/tirpc
 
 ```
 
-2. `$SOURCE_ROOT/couchbase/kv_engine/testsuite/breakdancer/breakdancer.py`
 
-```bash
-cd $SOURCE_ROOT
-cat <<EOF | patch -p0
-+++ couchbase/kv_engine/testsuite/breakdancer/breakdancer.py
-@@ -90,7 +90,7 @@
-                                                   duplicates))
-     tests = set(itertools.permutations(instances, length))
-     driver.preSuite(tests)
--    for seq in sorted(tests):
-+    for seq in tests:
-         state = driver.newState()
-         driver.startSequence(seq)
-         for a in seq:
-EOF
-
-
-```
 
 ## Step 4 :  Run the make command and start the building procedure
 
@@ -1238,8 +1278,11 @@ EOF
 		with the written test cases, and do not indicate problems in couch-base itself.
 
      - memcached-timestamp-test: fails if the user is in a timezone other than EDT
-	 -the following tests fail because of incorrect copying of their results into the returned value. The results are copied as little-endian values
-	 	int a big-endian 64-bit word
+	 -the following tests sometimes fail because of incorrect copying of their results into the returned value. The results are copied as little-endian values
+	 	int a big-endian 64-bit word (test-case only issue)
+             ep_testsuite_basic.ephemeral.comp_off
+             ep_testsuite_basic.ephemeral.comp_passive
+             ep_testsuite_basic.ephemeral.comp_activ
 	         ep_testsuite.value_eviction.comp_off
 	         ep_testsuite.value_eviction.comp_passive
 	         ep_testsuite.value_eviction.comp_active
@@ -1249,13 +1292,35 @@ EOF
 	         ep_testsuite.ephemeral.comp_off
 	         ep_testsuite.ephemeral.comp_passive
 	         ep_testsuite.ephemeral.comp_active
+             ep_testsuite_dcp.value_eviction.comp_off
+             ep_testsuite_dcp.value_eviction.comp_passive
+             ep_testsuite_dcp.value_eviction.comp_active
+             ep_testsuite_dcp.full_eviction.comp_off
+             ep_testsuite_dcp.full_eviction.comp_passive
+             ep_testsuite_dcp.full_eviction.comp_active
+             ep_testsuite_dcp.ephemeral.comp_off
+             ep_testsuite_dcp.ephemeral.comp_passive
+             ep_testsuite_dcp.ephemeral.comp_active
+             ep_testsuite_checkpoint.value_eviction.comp_off
+             ep_testsuite_checkpoint.value_eviction.comp_passive
+             ep_testsuite_checkpoint.value_eviction.comp_active
+             ep_testsuite_checkpoint.full_eviction.comp_off
+             ep_testsuite_checkpoint.full_eviction.comp_passive
+             ep_testsuite_checkpoint.full_eviction.comp_active
+             ep_testsuite_checkpoint.ephemeral.comp_off
+             ep_testsuite_checkpoint.ephemeral.comp_passive
+             ep_testsuite_checkpoint.ephemeral.comp_active
+			 
+     - memcached-hostutils-test fails on some distros (example RHEL 7.7, SLES 12.4) due to a bug in the test code that sometimes causes 
+	    a port name sring to be interpreted as a number, which results in an exception being thrown 
+        (this is a test-case only issue)
 	 - cbsasl-password-database fails on Ubuntu 18.04 as the cyrpto algorithm being tested -- HMAC (SHA512) -- is not distributed in Ubuntu 18.04
 	 - memcached-auditconfig-test fails when json does not throw an exception when creating a string on a non-existant component -- this may not require an exception, 
 	 	and so is not a genuine failure
 	 - memcached_testapp.default.TransportProtocols/LegacyUsersTest fails on Ubuntu 18.04, as SCRAM-SH1 is no longer distributed (other algorithms are available)
 	 - memcached_testapp.(default & ep).TransportProtocols/XattrTest fail because they compare a little-endian crc32c result to the system crc32c, which is big-endian
 	 	(this is a test-case only issue)
-	 - sometimes ipv6 internet protocol is not configured for SLES12 SP4. 
+	 - sometimes ipv6 internet protocol is not configured.
 	   If this is the case, the following tests will fail as they test both ipv4 and ipv6
 	   (this is not exclusive to z)
 	         memcached_testapp.default.TransportProtocols/ArithmeticTest
@@ -1297,7 +1362,20 @@ EOF
 	         memcached_testapp.ep.TransportProtocols/WithMetaTest
 	         memcached_testapp.ep.TransportProtocols/XattrTest
 	         memcached_testapp.ep.TransportProtocols/SaslauthdTest
-
+	 - on some distros, python external library load function ctypes.CDLL() is not working.
+	   There are three test cases written in python which will fail if this is true (test-case problem only)
+	   (this is a test-case only issue)
+	   	     couchstore-purge
+		     couchstore-rewind
+		     couchstore-changecount
+     - SLES, the following tests fail due to a big-endian copy of a key integer to a floating representation, 
+	   which is assumed to be little-edian by the test code (test-case problem only)
+	          fdb_functional_test
+              compact_functional_test
+              mvcc_functional_test
+              multi_kv_functional_test
+              e2etest 
+	   
 
 
 
