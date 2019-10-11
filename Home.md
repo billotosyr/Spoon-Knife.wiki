@@ -21,18 +21,18 @@ _**General Notes:**_
 
 *   Ubuntu (16.04) Only
 ```bash
-	sudo apt-get update && sudo apt-get install autoconf automake check cmake curl flex gcc-5 git g++-5 libcurl4-openssl-dev libevent-dev libglib2.0-dev libncurses5-dev libsnappy-dev libssl-dev libtool libxml2-utils make openssl pkg-config python python-dev ruby sqlite3 subversion tar unixodbc unixodbc-dev vim wget xsltproc golang-1.10 patch xinetd
-	sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-5 40
-	sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-5 40
-	export PATH=/usr/lib/go-1.10/bin:$PATH
+  sudo apt-get update && sudo apt-get install autoconf automake check cmake curl flex gcc-5 git g++-5 libcurl4-openssl-dev libevent-dev libglib2.0-dev libncurses5-dev libsnappy-dev libssl-dev libtool libxml2-utils make openssl pkg-config python python-dev ruby sqlite3 subversion tar unixodbc unixodbc-dev vim wget xsltproc golang-1.10 patch xinetd
+  sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-5 40
+  sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-5 40
+  export PATH=/usr/lib/go-1.10/bin:$PATH
 ```
 
 *   Ubuntu (18.04) Only
 ```bash
-	sudo apt-get update && sudo apt-get install autoconf automake check cmake curl flex gcc-5 git g++-5 libcurl4-gnutls-dev libevent-dev libglib2.0-dev libncurses5-dev libsnappy-dev libssl1.0-dev libtool libxml2-utils make openssl pkg-config python python-dev ruby sqlite3 subversion tar unixodbc unixodbc-dev vim wget xsltproc golang-1.10 patch xinetd
-	sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-5 40
-	sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-5 40
-	export PATH=/usr/lib/go-1.10/bin:$PATH
+  sudo apt-get update && sudo apt-get install autoconf automake check cmake curl flex gcc-5 git g++-5 libcurl4-gnutls-dev libevent-dev libglib2.0-dev libncurses5-dev libsnappy-dev libssl1.0-dev libtool libxml2-utils make openssl pkg-config python python-dev ruby sqlite3 subversion tar unixodbc unixodbc-dev vim wget xsltproc golang-1.10 patch xinetd
+  sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-5 40
+  sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-5 40
+  export PATH=/usr/lib/go-1.10/bin:$PATH
 ```
 
 
@@ -40,33 +40,33 @@ _**General Notes:**_
 
 
 ```bash
-		export LD_LIBRARY_PATH=/usr/local/lib64/:/usr/lib64:/usr/local/lib/:/usr/lib/
-		sudo yum install autoconf automake bzip2 bzip2-devel check check-devel cmake curl flex git java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkgconfig python python-devel ruby ruby-devel snappy-devel sqlite-devel subversion tar unixODBC vim wget xinetd golang patch gcc gcc-c++
+  export LD_LIBRARY_PATH=/usr/local/lib64/:/usr/lib64:/usr/local/lib/:/usr/lib/
+  sudo yum install autoconf automake bzip2 bzip2-devel check check-devel cmake curl flex git java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkgconfig python python-devel ruby ruby-devel snappy-devel sqlite-devel subversion tar unixODBC vim wget xinetd golang patch gcc gcc-c++
 ```
 
 *	RHEL 8 Only
 
 
 ```bash
-		export LD_LIBRARY_PATH=/usr/local/lib
-		export LD_RUN_PATH=/usr/lib:/usr/local/lib
-		sudo yum install autoconf automake bzip2 bzip2-devel check check-devel cmake curl flex git java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkgconfig python2 ruby ruby-devel sqlite-devel subversion tar unixODBC vim wget xinetd golang patch gcc gcc-c++
-		sudo ln -s /usr/bin/python2.7 /usr/bin/python
-		sudo yum remove snappy
+  export LD_LIBRARY_PATH=/usr/local/lib
+  export LD_RUN_PATH=/usr/lib:/usr/local/lib
+  sudo yum install autoconf automake bzip2 bzip2-devel check check-devel cmake curl flex git java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkgconfig python2 ruby ruby-devel sqlite-devel subversion tar unixODBC vim wget xinetd golang patch gcc gcc-c++
+  sudo ln -s /usr/bin/python2.7 /usr/bin/python
+  sudo yum remove snappy
 ```
 
 *	SLES (12 SP4) Only
 
 ```bash
-		export LD_LIBRARY_PATH=/usr/lib64:/usr/local/lib64:/usr/local/lib/:/usr/lib/:$SOURCE_ROOT/couchbase/install/lib/:$LD_LIBRARY_PATH
-		export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/root/couchbase/couchbase/build/kv_engine
-		sudo zypper install autoconf automake cmake curl flex git-core libevent-2_0-5 libtool libxml2-tools libxslt-tools make libncurses6 ncurses-devel pkg-config libsnappy1 sqlite3 python python-xml ruby tar unixODBC vim wget xinetd libz1 zlib-devel gcc gcc-c++ patch
+  export LD_LIBRARY_PATH=/usr/lib64:/usr/local/lib64:/usr/local/lib/:/usr/lib/:$SOURCE_ROOT/couchbase/install/lib/:$LD_LIBRARY_PATH
+  export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/root/couchbase/couchbase/build/kv_engine
+  sudo zypper install autoconf automake cmake curl flex git-core libevent-2_0-5 libtool libxml2-tools libxslt-tools make libncurses6 ncurses-devel pkg-config libsnappy1 sqlite3 python python-xml ruby tar unixODBC vim wget xinetd libz1 zlib-devel gcc gcc-c++ patch
 
 
 In the following, if asked, choose to trust the key temporarily
 					
-		sudo zypper addrepo https://download.opensuse.org/repositories/devel:languages:go/SLE_12_SP4/devel:languages:go.repo
-		sudo zypper install go
+  sudo zypper addrepo https://download.opensuse.org/repositories/devel:languages:go/SLE_12_SP4/devel:languages:go.repo
+  sudo zypper install go
 ```
 
 *	All platforms
