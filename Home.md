@@ -1,1393 +1,577 @@
-# Building Couchbase 6.0.2
+# Building PHP
 
-The instructions provided below specify the steps to build Couchbase version 6.0.2 on IBM z Systems for following distributions:
+Below versions of PHP are available in respective distributions at the time of creation of these build instructions:
 
-* Ubuntu (16.04, 18.04), RHEL (7.5, 7.6, 7.7, 8), SLES (12 SP4)
+* RHEL (6.10) has `5.3.3-49`
+* RHEL (7.5, 7.6) has `5.4.16-46`
+* SLES (12 SP4, 15, 15 SP1) has `7.2.5`
+* Ubuntu (16.04) has `7.0.33`
+* Ubuntu (18.04) has `7.2.19`
+* Ubuntu (18.04) has `7.3.11`
 
-_**General Notes:**_  
+The instructions provided below specify the steps to build PHP v7.3.10 on Linux on IBM Z for the following distributions:
+
+* RHEL (6.10, 7.5, 7.6, 7.7, 8.0)
+* SLES (12 SP4, 15, 15 SP1)
+* Ubuntu (16.04, 18.04, 19.10)
+
+_**General Notes:**_
 
 * _When following the steps below please use a standard permission user unless otherwise specified._
+* _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
 
-* _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writeable directory anywhere you'd like to place it._
+## Step 1: Building and Installing PHP
 
-## Step 0: Set up the SOURCE_ROOT environment variable
+### 1) Install dependencies
+
+* RHEL (6.10)
+
+    ```bash
+    sudo yum install -y autoconf automake bison flex bzip2-devel curl-devel freetype-devel gcc gcc-c++ gdbm-devel git gmp-devel libdbi libjpeg-turbo-devel libpng-devel libtool libxml2-devel libXpm-devel libxslt-devel make mysql-devel net-snmp-devel openldap-devel openssl-devel pcre-devel pkgconfig postgresql-devel readline-devel unixODBC-devel vim wget tar patch
+    ```
+
+* RHEL (7.5, 7.6, 7.7)
+
+    ```bash
+    sudo yum install -y autoconf automake bison flex bzip2-devel curl-devel freetype-devel gcc gcc-c++ gdbm-devel git gmp-devel libdb-devel libjpeg-devel openldap-devel libpng-devel libtool libxml2-devel libXpm-devel libxslt-devel make mysql-devel net-snmp-devel openssl-devel pcre-devel pkgconfig postgresql-devel readline-devel unixODBC-devel vim wget tar patch
+    ```
+
+* RHEL (8.0)
+
+    ```bash
+    sudo yum install -y autoconf automake bison flex bzip2-devel curl-devel freetype-devel gcc gcc-c++ gdbm-devel git gmp-devel libdb-devel libjpeg-devel openldap-devel libpng-devel libtool libxml2-devel libXpm-devel libxslt-devel make mysql-devel net-snmp-devel openssl-devel pcre-devel pkgconfig postgresql-devel readline-devel unixODBC-devel vim wget tar patch cmake
+    ```
+
+
+* SLES (12 SP4, 15, 15.1)
+
+    ```bash
+    sudo zypper install -y autoconf automake flex bison bzip2 cyrus-sasl-devel freetype2-devel gcc gcc-c++ gdbm-devel git gmp-devel libdb-4_8-devel libcurl-devel libjpeg62-devel libmysqlclient-devel libopenssl-devel libpng16-compat-devel libpng16-devel libpq5 libtool libxml2-devel libXpm-devel libxslt-devel make net-snmp-devel openldap2-devel pcre-devel pkg-config  postgresql-devel readline-devel unixODBC-devel vim wget tar gzip gawk glibc-locale cmake patch
+    ```
+
+* Ubuntu (16.04, 18.04, 19.10)
+
+    ```bash
+    sudo apt-get update && \
+    sudo apt-get install -y autoconf automake bison flex gcc git libbz2-dev libcurl4-gnutls-dev libdb-dev libfreetype6-dev libgdbm-dev libgmp3-dev libjpeg-dev libldap2-dev libmysqlclient-dev libpcre3-dev libpng-dev libpq-dev libreadline-dev libsasl2-dev libsnmp-dev libssl-dev libtool-bin libxml2-dev libxpm-dev libxslt1-dev libzip-dev make openssl pkg-config re2c snmp-mibs-downloader unixodbc-dev vim ed patch cmake
+    ```
+
+* Build Additional Dependencies (RHEL and SLES only)
+  * autoconf v2.69 ( RHEL 6.10 only)
+
+    ```bash
+    wget https://ftp.gnu.org/gnu/autoconf/autoconf-2.69.tar.gz
+    tar xvf autoconf-2.69.tar.gz
+    cd autoconf-2.69
+    ./configure
+    make && sudo make install
+    ```
+
+  * CMake 3.7.2 (RHEL 6.10, 7.5, 7.6, 7.7 Only)
+
+    ```bash
+    cd /<source_root>
+    wget https://cmake.org/files/v3.7/cmake-3.7.2.tar.gz
+    tar xzf cmake-3.7.2.tar.gz
+    cd cmake-3.7.2
+    ./configure --prefix=/usr/local
+    make && sudo make install
+    export PATH=/usr/local/bin:$PATH
+    ```
+
+  * libzip v1.4.0
+
+    ```bash
+    cd /<source_root>
+    git clone https://github.com/nih-at/libzip
+    cd  libzip
+    git checkout rel-1-4-0
+    mkdir build && cd build
+    cmake ..
+    make
+    sudo make install
+    ```
+
+### 2) Symlink LDAP libraries and GMP header
+
+* RHEL (6.10, 7.5, 7.6, 8.0)
+
+    ```bash
+    sudo ln -sf /usr/lib64/libldap.so /usr/lib/libldap.so
+    sudo ln -sf /usr/lib64/liblber.so /usr/lib/liblber.so
+    sudo ln -sf /usr/include/gmp-s390x.h /usr/include/gmp.h
+    ```
+
+* SLES (12 SP4, 15, 15 SP1)
+
+    ```bash
+    sudo ln -sf /usr/lib64/libldap.so /usr/lib/libldap.so
+    sudo ln -sf /usr/lib64/liblber.so /usr/lib/liblber.so
+    ```
+
+* Ubuntu (16.04, 18.04, 19.10)
+
+    ```bash
+    sudo ln -sf /usr/lib/s390x-linux-gnu/libldap.so /usr/lib/libldap.so
+    sudo ln -sf /usr/lib/s390x-linux-gnu/liblber.so /usr/lib/liblber.so
+    sudo ln -sf /usr/include/s390x-linux-gnu/gmp.h /usr/include/gmp.h
+    ```
+
+### 3) Get the source code
+
 ```bash
-  export SOURCE_ROOT=/<source_root>/
+cd /<source_root>
+git clone git://github.com/php/php-src.git
+cd php-src
+git checkout tags/php-7.3.7
 ```
 
-## Step 1 : Install the Dependencies
-
-### 1.1 : Install base Dependencies
-
-*   Ubuntu (16.04) Only
-```bash
-  sudo apt-get update && sudo apt-get install autoconf automake check cmake curl flex gcc-5 git g++-5 libcurl4-openssl-dev libevent-dev libglib2.0-dev libncurses5-dev libsnappy-dev libssl-dev libtool libxml2-utils make openssl pkg-config python python-dev ruby sqlite3 subversion tar unixodbc unixodbc-dev vim wget xsltproc golang-1.10 patch xinetd
-  sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-5 40
-  sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-5 40
-  export PATH=/usr/lib/go-1.10/bin:$PATH
-```
-
-*   Ubuntu (18.04) Only
-```bash
-  sudo apt-get update && sudo apt-get install autoconf automake check cmake curl flex gcc-5 git g++-5 libcurl4-gnutls-dev libevent-dev libglib2.0-dev libncurses5-dev libsnappy-dev libssl1.0-dev libtool libxml2-utils make openssl pkg-config python python-dev ruby sqlite3 subversion tar unixodbc unixodbc-dev vim wget xsltproc golang-1.10 patch xinetd
-  sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-5 40
-  sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-5 40
-  export PATH=/usr/lib/go-1.10/bin:$PATH
-```
-
-
-*	RHEL (7.5, 7.6, 7.7) Only
-
-
-```bash
-  export LD_LIBRARY_PATH=/usr/local/lib64/:/usr/lib64:/usr/local/lib/:/usr/lib/
-  sudo yum install autoconf automake bzip2 bzip2-devel check check-devel cmake curl flex git java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkgconfig python python-devel ruby ruby-devel snappy-devel sqlite-devel subversion tar unixODBC vim wget xinetd golang patch gcc gcc-c++
-```
-
-*	RHEL 8 Only
-
-
-```bash
-  export LD_LIBRARY_PATH=/usr/local/lib
-  export LD_RUN_PATH=/usr/lib:/usr/local/lib
-  sudo yum install autoconf automake bzip2 bzip2-devel check check-devel cmake curl flex git java-1.8.0-ibm java-1.8.0-ibm-devel libcurl-devel libevent-devel libtool libxml2-devel libxslt-devel make ncurses-devel pkgconfig python2 ruby ruby-devel sqlite-devel subversion tar unixODBC vim wget xinetd golang patch gcc gcc-c++
-  sudo ln -s /usr/bin/python2.7 /usr/bin/python
-  sudo yum remove snappy
-```
-
-*	SLES (12 SP4) Only
-
-```bash
-  export LD_LIBRARY_PATH=/usr/lib64:/usr/local/lib64:/usr/local/lib/:/usr/lib/:$SOURCE_ROOT/couchbase/install/lib/:$LD_LIBRARY_PATH
-  export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/root/couchbase/couchbase/build/kv_engine
-  sudo zypper install autoconf automake cmake curl flex git-core libevent-2_0-5 libtool libxml2-tools libxslt-tools make libncurses6 ncurses-devel pkg-config libsnappy1 sqlite3 python python-xml ruby tar unixODBC vim wget xinetd libz1 zlib-devel gcc gcc-c++ patch
-
-
-In the following, if asked, choose to trust the key temporarily
-					
-  sudo zypper addrepo https://download.opensuse.org/repositories/devel:languages:go/SLE_12_SP4/devel:languages:go.repo
-  sudo zypper install go
-```
-
-*	All platforms
-		**Note:** `python -V` should show `2.7._` 
-
-### 1.2 : Install gcc (when required)
-
-*	For RHEL (7.5, 7.6, 7.7, 8) and SLES 12 SP4 only, install following additional dependency:
-
-			**gcc**(5.5.0)
-
-```bash
-  cd $SOURCE_ROOT
-  wget http://ftp.gnu.org/gnu/gcc/gcc-5.5.0/gcc-5.5.0.tar.gz
-  tar -xzf gcc-5.5.0.tar.gz && cd gcc-5.5.0
-  ./contrib/download_prerequisites
-  mkdir build && cd build/
-  ../configure --disable-multilib --disable-checking --enable-languages=c,c++ --enable-multiarch --enable-shared --enable-threads=posix --without-included-gettext --with-system-zlib --prefix=/usr/local
-  make && sudo make install
-```
-	*	For RHEL (7.5, 7.6, 7.7) only
-```bash
-  sudo mv /usr/bin/gcc /usr/bin/gcc-4.8.5
-  sudo mv /usr/bin/g++ /usr/bin/g++-4.8.5
-  sudo mv /usr/bin/c++ /usr/bin/c++-4.8.5
-  sudo rm /usr/bin/cc
-```
-	*	For RHEL 8 only
-```bash
-  sudo mv /usr/bin/gcc /usr/bin/gcc-8.2.1
-  sudo mv /usr/bin/g++ /usr/bin/g++-8.2.1
-  sudo mv /usr/bin/c++ /usr/bin/c++-8.2.1
-  sudo rm /usr/bin/cc
-```
-
-
-	*	For SLES 12 SP4 only
-```bash
-  sudo rm /usr/bin/gcc
-  sudo rm /usr/bin/g++
-  sudo rm /usr/bin/c++
-  sudo rm /usr/bin/cc
-```
-	*	For RHEL (7.5, 7.6, 7.7, 8) and SLES 12 SP4 only
-```bash
-  sudo update-alternatives --install /usr/bin/cc cc /usr/local/bin/gcc 40
-  sudo update-alternatives --install /usr/bin/gcc gcc /usr/local/bin/gcc 40
-  sudo update-alternatives --install /usr/bin/g++ g++ /usr/local/bin/g++ 40
-  sudo update-alternatives --install /usr/bin/c++ c++ /usr/local/bin/c++ 40
-  export CC=/usr/local/bin/s390x-ibm-linux-gnu-gcc
-  export CXX=/usr/local/bin/s390x-ibm-linux-gnu-g++
-  sudo /sbin/ldconfig
-  gcc --version
-```
-		_**Note:** `gcc --version should show `5.5.0`._
-		
-### 1.3: Install Additional Dependencies (when required)
-
-*	SLES (12 SP4) only, install check 0.12.0:
-
-```bash
-  wget https://github.com/libcheck/check/releases/download/0.12.0/check-0.12.0.tar.gz
-  tar -xvf check-0.12.0.tar.gz
-  autoreconf --install
-  cd check-0.12.0
-  ./configure
-  make
-  make check
-  sudo make install
-  hash -r
-  sudo ldconfig
-```
-
-*	Build openssl (Ubuntu 18.04 RHEL (7.5, 7.6, 7.7, 8.0), and SLES 12 SP4 only)
-
-```bash
-  cd $SOURCE_ROOT
-  wget https://ftp.openssl.org/source/old/1.0.2/openssl-1.0.2h.tar.gz
-  tar zxf openssl-1.0.2h.tar.gz
-  cd openssl-1.0.2h
-  ./config --prefix=/usr --openssldir=/etc/ssl --libdir=lib shared zlib-dynamic
-  make depend
-  make && sudo make install
-```		
-
-*	RHEL 8 only
-
-```bash
-  sudo mv /usr/lib64/libcrypto.so /usr/lib64/backlibcrypto.soback
-  sudo mv /usr/lib64/libssl.so /usr/lib64/backlibssl.soback
-  sudo ln -s /usr/lib/libcrypto.so.1.0.0 /usr/lib64/libcrypto.so
-  sudo ln -s /usr/lib/libssl.so.1.0.0 /usr/lib64/libssl.so
-  export OPENSSL_DIR=/root/couchbase/openssl-1.0.2h
-```
-
-
-*	Update cmake (RHEL 7.5, 7.6, 7.7 Only)
-
-```bash
-  cd $SOURCE_ROOT
-  wget https://github.com/Kitware/CMake/releases/download/v3.14.5/cmake-3.14.5.tar.gz
-  tar -xvf cmake-3.14.5.tar.gz
-  cd cmake-3.14.5
-  ./bootstrap
-  make && sudo make install
-  hash -r
-```
-
-*	Install additional dependencies: Lz4, Snappy, Libevent, and Curl:
-
-*	For SLES 12 SP4 only, Build Lz4
-
-```bash
-  cd $SOURCE_ROOT
-  wget https://github.com/lz4/lz4/archive/v1.8.1.2.tar.gz
-  tar -xvf v1.8.1.2.tar.gz
-  cd lz4-1.8.1.2
-  make
-  sudo make install
-  hash -r
-```
-
-*	For SLES 12 SP4 and RHEL 8 only, Build Snappy
-
-```bash
-  cd $SOURCE_ROOT
-  git clone https://github.com/google/snappy.git
-  cd snappy
-  git checkout 1.1.5
-  mkdir build
-  cd build && cmake ../ && make
-  sudo make install
-  hash -r
-```
-
-*	For SLES 12 SP4 and RHEL 8 only, Build Libevent
-
-```bash
-  cd $SOURCE_ROOT
-  wget https://github.com/libevent/libevent/releases/download/release-2.1.8-stable/libevent-2.1.8-stable.tar.gz
-  tar -xvf libevent-2.1.8-stable.tar.gz
-  cd libevent-2.1.8-stable
-  ./configure
-  make
-  sudo make install
-```
-
-*	For SLES 12 SP4 only Build Curl
-
-```bash
-  cd $SOURCE_ROOT
-  git clone https://github.com/curl/curl.git
-  cd curl
-  git checkout curl-7_60_0
-  cmake -G "Unix Makefiles" .
-  make
-  sudo make install
-  hash -r
-```
-
-### 1.4 : Install  Java (when required)
-
-*   Install Java (Ubuntu 16.04, 18.04 and SLES 12 SP4 Only)
-
-```bash
-cd $SOURCE_ROOT
-cat <<EOF > installer.properties
-LICENSE_ACCEPTED=TRUE
-USER_INSTALL_DIR=/opt/ibm/java-s390x-80
--fileOverwrite_/opt/ibm/java-s390x-80/_uninstall/uninstall.lax=Yes
-EOF
-wget http://public.dhe.ibm.com/ibmdl/export/pub/systems/cloud/runtimes/java/8.0.5.37/linux/s390x/ibm-java-s390x-sdk-8.0-5.37.bin
-chmod +x ibm-java-s390x-sdk-8.0-5.37.bin
-sudo ./ibm-java-s390x-sdk-8.0-5.37.bin -i silent
-export JAVA_HOME=/opt/ibm/java-s390x-80
-export PATH=$JAVA_HOME/bin:$PATH
-```
-
-                _**Note:** `java -version` should show `1.8.0_211`
-
-
-
-### 1.5: Install  Additional Dependencies -- all platforms
-
-
-*	All platforms
-
-
-*	To install json, follow the steps given below:
-```bash
-	cd $SOURCE_ROOT
-	git clone https://github.com/nlohmann/json
-	cd json
-	export PATH=$PATH:`pwd`
-```
-
-  *	To install Boost 1.69.0 follow the steps given below:
-```bash
-	cd $SOURCE_ROOT
-	wget https://dl.bintray.com/boostorg/release/1.69.0/source/boost_1_69_0.tar.gz
-	tar -xvzf boost_1_69_0.tar.gz
-	sudo ln -s $SOURCE_ROOT/boost_1_69_0/boost /usr/include/boost
-```
-
-*	To install Erlang couchbase-watson, follow the steps given below:
-
-```bash
-	cd $SOURCE_ROOT
-	git clone https://github.com/couchbasedeps/erlang.git
-	cd erlang && git checkout couchbase-watson
-	./otp_build autoconf
-	touch lib/debugger/SKIP lib/megaco/SKIP lib/observer/SKIP lib/wx/SKIP
-```
-
-* For (Ubuntu 16.04, RHEL, and SLES Only)
-```bash
-	./configure --prefix=/usr/local --enable-smp-support --disable-hipe --disable-fp-exceptions CFLAGS="-fno-strict-aliasing -O3 -ggdb3 -DOPENSSL_NO_EC=1"
-	make -j$(cat /proc/cpuinfo | grep processor | wc -l) && sudo make install
-	hash -r
-```
-
-
-* For (Ubuntu 18.04 Only)
-
-```bash
-	./configure --prefix=/usr/local --enable-smp-support --disable-hipe --disable-fp-exceptions CFLAGS="-fno-strict-aliasing -O3 -ggdb3"
-	make -j$(cat /proc/cpuinfo | grep processor | wc -l) && sudo make install
-	hash -r
-```
-
-### 1.6: Install  Flatbuffers -- all platforms
-
-*	To install Flatbuffers, follow the steps given below:
-
-	* Download the source code
-
-```bash
-	cd $SOURCE_ROOT
-	git clone https://github.com/google/flatbuffers
-	cd flatbuffers && git checkout v1.5.0
-```
-
-	* Patch the file `include/flatbuffers/flatbuffers.h`
-
-```bash
-cd $SOURCE_ROOT
-cat <<EOF | patch -p0
-+++ flatbuffers/include/flatbuffers/flatbuffers.h
-@@ -69,6 +69,7 @@
-
- // The wire format uses a little endian encoding (since that's efficient for
- // the common platforms).
-+#define FLATBUFFERS_LITTLEENDIAN 0
- #if !defined(FLATBUFFERS_LITTLEENDIAN)
- 	#if defined(__GNUC__) || defined(__clang__)
- #ifdef __BIG_ENDIAN__
-EOF
-
-
-```
-
-	* Install Flatbuffers
-
-```bash
-	cd flatbuffers
-	cmake -G "Unix Makefiles"
-	make && export PATH=$PATH:`pwd`
-	sudo make install
-	hash -r
-```
-
-### 1.7: Install  ICU -- all platforms
-
-*	To install ICU 54.1, follow the steps given below:
-
-```bash
-	cd $SOURCE_ROOT
-	git clone https://github.com/couchbasedeps/icu4c.git
-	cd icu4c/source && git checkout r54.1
-	./configure --prefix=/usr/local --disable-extras --disable-layout --disable-tests --disable-samples
-	make && sudo make install
-	hash -r
-```
-
-### 1.8: Install  Jemalloc 4.3.1 -- all platforms
-
-```bash
-	cd $SOURCE_ROOT
-	git clone https://github.com/couchbasedeps/jemalloc.git
-	cd jemalloc && git checkout 4.3.1
-	autoconf configure.ac > configure
-	chmod u+x configure
-	CPPFLAGS=-I/usr/local/include ./configure --prefix=/usr/local --with-jemalloc-prefix=je_ --disable-cache-oblivious --disable-zone-allocator --enable-prof
-	make build_lib_shared
-	sudo make install_lib_shared install_include
-```
-
-*	For SLES 12 SP4 only
-	_**Note:** `ls /usr/lib64/libjemalloc.so.2` should show `No such file or directory`_
-	_**If /usr/lib64/libjemalloc.so.2 exists, then do the following**_
-	
-```bash
-	mv /usr/lib64/libjemalloc.so.2 ~/badlibjemalloc
-```
-
-### 1.9: Install  V8 5.9 -- all platforms
-
-```bash
-	cd $SOURCE_ROOT
-	git clone https://github.com/couchbasedeps/v8.git
-	cd v8
-	git checkout 5.9-couchbase
-	make -j$(cat /proc/cpuinfo | grep processor | wc -l) s390x.release GYPFLAGS+="-Dcomponent=shared_library -Dv8_enable_backtrace=1 -Dv8_use_snapshot='true' -Dclang=0 -Dv8_use_external_startup_data=0 -Dv8_enable_i18n_support=0 -Dtest_isolation_mode=noop" PYTHONPATH=`pwd`/third_party/argparse-1.4.0
-	sudo cp -vR include/* /usr/local/include/
-	sudo chmod 644 /usr/local/include/libplatform/libplatform.h
-	sudo chmod 644 /usr/local/include/v8*h
-	sudo cp -v out/s390x.release/lib.target/libv8*.so /usr/local/lib/
-	sudo chmod -f 755 /usr/local/lib/libv8*.so
-```
-
-
-
-## Step 2 : Download the Repo tool
-
-*	Download the Repo tool using cURL tool and ensure that it has execute permissions
-
-```bash
-	cd $SOURCE_ROOT
-	curl https://storage.googleapis.com/git-repo-downloads/repo > repo
-	chmod a+x repo
-```
-
-## Step 3 : Build and test Couchbase
-
-### 3.1: Clone Couchbase 6.0.2
-
-*	Create a directory couchbase
-
-```bash
-	cd $SOURCE_ROOT
-	mkdir -p $SOURCE_ROOT/couchbase
-```
-
-*	Clone the Couchbase 6.0.2 release using the the manifest file via Repo tool with the _init_ and _sync_ commands
-
-```bash
-	cd $SOURCE_ROOT/couchbase
-	git config --global user.email your@email.addr
-	git config --global user.name  your_name
-	../repo init -u git://github.com/couchbase/manifest -m released/couchbase-server/6.0.2.xml
-	../repo sync
-```
-
-### 3.2: Patch Files -- all platforms (unless otherwise indicated)
-
-*	Patch the following files using in-line scripts as shown
-
-1. `$SOURCE_ROOT/couchbase/tlm/CMakeLists.txt`
-
-```bash
-cd $SOURCE_ROOT
-cat <<EOF | patch -p0
-+++ couchbase/tlm/CMakeLists.txt
-@@ -73,7 +73,7 @@
-
- # Try to download the prebuilt 3rd-party dependencies by default
- IF (NOT DEFINED CB_DOWNLOAD_DEPS)
--   SET(CB_DOWNLOAD_DEPS True
-+   SET(CB_DOWNLOAD_DEPS False
-        CACHE BOOL "Download prebuilt dependencies by default")
- ENDIF (NOT DEFINED CB_DOWNLOAD_DEPS)
-
-@@ -120,7 +120,7 @@
- INCLUDE(FindCouchbaseErlang)
- INCLUDE(FindCouchbaseDtrace)
- INCLUDE(FindCouchbaseGo)
--INCLUDE(FindCouchbaseBreakpad)
-+#INCLUDE(FindCouchbaseBreakpad)
- INCLUDE(FindCouchbaseFlatbuffers)
- INCLUDE(FindCouchbaseValgrind)
- INCLUDE(FindCouchbaseV8)
-EOF
-
-
-```
-
-2. `$SOURCE_ROOT/couchbase/forestdb/src/arch.h`
-
-```bash
-cd $SOURCE_ROOT
-cat <<EOF | patch -p0
-+++ couchbase/forestdb/src/arch.h
-@@ -330,6 +330,10 @@
-         #define spin_unlock(arg) pthread_spin_unlock(arg)
-         #define spin_destroy(arg) pthread_spin_destroy(arg)
-         #define SPIN_INITIALIZER (spin_t)(1)
-+        #if defined(__s390x__)
-+            #undef SPIN_INITIALIZER
-+            #define SPIN_INITIALIZER (spin_t)(0)
-+        #endif
+### 4) Build PHP
+
+* Edit ***</source_root/>/php-src/configure*** file for Ubuntu 19.10:
+  * Generate configure file
+
+    ```bash
+    ./buildconf --force
+    ```
+
+  * Create a patch file `</source_root/>/php-src/configure.diff` with the following content:
+
+    ```diff
+	@@ -34508,6 +34508,10 @@
+	         FREETYPE2_DIR=$i
+	         FREETYPE2_CONFIG="$i/bin/freetype-config"
+	         break
+	+      elif test -f "$i/bin/pkg-config"; then
+	+        FREETYPE2_DIR=$i
+	+        FREETYPE2_CONFIG="$i/bin/pkg-config freetype2"
+	+        break
+	       fi
+	     done
+
+	@@ -36179,6 +36183,10 @@
+	         FREETYPE2_DIR=$i
+	         FREETYPE2_CONFIG="$i/bin/freetype-config"
+	         break
+	+      elif test -f "$i/bin/pkg-config"; then
+	+        FREETYPE2_DIR=$i
+	+        FREETYPE2_CONFIG="$i/bin/pkg-config freetype2"
+	+        break
+	       fi
+	     done
+    ```
+
+  * Apply the patch
+
+    ```bash
+    patch configure configure.diff
+    ```
+
+* Apply patches to fix source code:
+  * Create a patch file `</source_root/>/php-src/msgformat_helpers.cpp.diff` with the following content:
+
+    ```diff
+    @@ -191,10 +191,10 @@ static HashTable *umsg_parse_format(MessageFormatter_object *mfo,
+
+             if (name_part.getType() == UMSGPAT_PART_TYPE_ARG_NAME) {
+                 UnicodeString argName = mp.getSubstring(name_part);
+    -                if ((storedType = (Formattable::Type*)zend_hash_str_find_ptr(ret, (char*)argName.getBuffer(), argName.length())) == NULL) {
+    +                    if ((storedType = (Formattable::Type*)zend_hash_str_find_ptr(ret, (char*)argName.getBuffer(), argName.length() * sizeof(UChar))) == NULL) {
+                             /* not found already; create new entry in HT */
+                             Formattable::Type bogusType = Formattable::kObject;
+    -                        storedType = (Formattable::Type*)zend_hash_str_update_mem(ret, (char*)argName.getBuffer(), argName.length(),
+    +                        storedType = (Formattable::Type*)zend_hash_str_update_mem(ret, (char*)argName.getBuffer(), argName.length() * sizeof(UChar),
+                                             (void*)&bogusType, sizeof(bogusType));
+                         }
+                     } else if (name_part.getType() == UMSGPAT_PART_TYPE_ARG_NUMBER) {
+    @@ -450,7 +450,7 @@ U_CFUNC void umsg_format_helper(MessageFormatter_object *mfo,
+                     continue;
+                 }
+
+    -            storedArgType = (Formattable::Type*)zend_hash_str_find_ptr(types, (char*)key.getBuffer(), key.length());
+    +            storedArgType = (Formattable::Type*)zend_hash_str_find_ptr(types, (char*)key.getBuffer(), key.length() * sizeof(UChar));
+             }
+
+             if (storedArgType != NULL) {
+    ```
+
+  * Create a patch file `</source_root/>/php-src/sendrecvmsg.c.diff` with the following content:
+
+    ```diff
+    @@ -106,7 +106,7 @@ static void init_ancillary_registry(void)
+         entry.to_array          = to; \rm 
+         key.cmsg_level          = level; \
+         key.cmsg_type           = type; \
+    -    zend_hash_str_update_mem(&ancillary_registry.ht, (char*)&key, sizeof(key) - 1, (void*)&entry, sizeof(entry))
+    +    zend_hash_str_update_mem(&ancillary_registry.ht, (char*)&key, sizeof(key), (void*)&entry, sizeof(entry))
+
+     #if defined(IPV6_PKTINFO) && HAVE_IPV6
+         PUT_ENTRY(sizeof(struct in6_pktinfo), 0, 0, from_zval_write_in6_pktinfo,
+    @@ -156,7 +156,7 @@ ancillary_reg_entry *get_ancillary_reg_entry(int cmsg_level, int msg_type)
+         tsrm_mutex_unlock(ancillary_mutex);
      #endif
-     #ifndef mutex_t
-         // mutex
-EOF
 
+    -    if ((entry = zend_hash_str_find_ptr(&ancillary_registry.ht, (char*)&key, sizeof(key) - 1)) != NULL) {
+    +    if ((entry = zend_hash_str_find_ptr(&ancillary_registry.ht, (char*)&key, sizeof(key))) != NULL) {
+                 return entry;
+         } else {
+                 return NULL;
+    ```
 
-```
+  * Apply the patches:
 
-3. `$SOURCE_ROOT/couchbase/couchstore/src/views/bin/couch_view_file_merger.cc`
+    ```bash
+    patch --ignore-whitespace ext/intl/msgformat/msgformat_helpers.cpp msgformat_helpers.cpp.diff
+    patch --ignore-whitespace ext/sockets/sendrecvmsg.c sendrecvmsg.c.diff
+    ```
 
-```bash
-cd $SOURCE_ROOT
-cat <<EOF | patch -p0
-+++ couchbase/couchstore/src/views/bin/couch_view_file_merger.cc
-@@ -37,8 +37,7 @@
-     MERGE_FILE_TYPE_ID_BTREE = 'i',
-     MERGE_FILE_TYPE_MAPREDUCE_VIEW = 'v',
-     MERGE_FILE_TYPE_SPATIAL = 's'
--} merge_file_type_t;
--
-+}; typedef unsigned char merge_file_type_t;
+#### a. Without intl extensions
 
- int main(int argc, char *argv[])
- {
-EOF
+* CLI and CGI SAPIs only
 
+  ```bash
+  cd /<source_root>/php-src
+  ./buildconf --force
+  ./configure --datadir=/usr/local/share/php --localstatedir=/var --mandir=/usr/local/share/man --prefix=/usr/local --sysconfdir=/usr/local/etc --enable-bcmath --enable-calendar --enable-ctype --with-curl --enable-dba=shared --enable-exif --enable-filter --enable-flatfile --enable-fpm --enable-ftp  --enable-inifile --enable-mbstring --enable-mysqlnd --enable-opcache --enable-pcntl --enable-shmop --enable-simplexml --enable-sockets --enable-sysvsem --enable-sysvshm --enable-sysvmsg --enable-xmlreader --enable-xmlwriter --enable-zend-signals --enable-zip --disable-phpdbg --disable-phpdbg-webhelper --with-bz2 --with-config-file-path=/usr/local/etc --with-config-file-scan-dir=/usr/local/etc/conf.d --with-freetype-dir --with-gd --with-gdbm --with-gettext --with-gmp --with-iconv --with-jpeg-dir --with-kerberos --with-ldap --with-ldap-sasl --with-mysql-sock=/var/lib/mysql/mysql.sock --with-mysqli=mysqlnd --with-openssl --with-pcre-regex --with-pdo-mysql=mysqlnd --with-pdo-odbc=unixODBC,/usr --with-pdo-pgsql --with-pdo-sqlite --with-pgsql --with-png-dir --with-readline --with-snmp --with-sqlite3 --with-unixODBC=/usr --with-xpm-dir=/usr --with-xsl --with-zlib --without-pcre-jit
+  make clean
+  make -j$(cat /proc/cpuinfo | grep 'processor ' | wc -l)
+  ```
 
-```
+* CLI, CGI SAPIs, and Apache HTTP Server
+  1. Install Apache with development headers
+     * RHEL (6.10, 7.5, 7.6)
 
-4. `$SOURCE_ROOT/couchbase/forestdb/utils/debug.cc`
+       ```bash
+       sudo yum install httpd httpd-devel
+       ```
 
-```bash
-cd $SOURCE_ROOT
-cat <<EOF | patch -p0
-+++ couchbase/forestdb/utils/debug.cc
-@@ -89,6 +89,8 @@
-     ucontext_t *u = (ucontext_t *)context;
- #ifdef REG_RIP // Test if the Program Counter is 64 bits
-     unsigned char *pc = (unsigned char *)u->uc_mcontext.gregs[REG_RIP];
-+#elif __s390x__
-+    unsigned char *pc = (unsigned char *)u->uc_mcontext.psw.addr;
- #else // 32 bit machine, PC is stored in %eip register
-     unsigned char *pc = (unsigned char *)u->uc_mcontext.gregs[REG_EIP];
- #endif // REG_RIP for 64-bit machines
-EOF
+     * SLES (12 SP4, 15)
 
+       ```bash
+       sudo zypper install apache2 apache2-devel which w3m
+       ```
 
+     * Ubuntu (16.04, 18.04, 19.04)
 
-```
+       ```bash
+       sudo apt-get install apache2 apache2-dev
+       ```
 
-5. `$SOURCE_ROOT/couchbase/platform/CMakeLists.txt`
+  2. Build with apxs2
 
-```bash
-cd $SOURCE_ROOT
-cat <<EOF | patch -p0
-+++ couchbase/platform/CMakeLists.txt
-@@ -187,7 +187,6 @@
-                             src/cbassert.c
-                             src/checked_snprintf.cc
-                             src/crc32c.cc
--                            src/crc32c_sse4_2.cc
-                             src/crc32c_private.h
-                             src/getopt.cc
-                             src/global_new_replacement.cc
-EOF
+     ***Note:*** Replace `<user>` below with ***apache*** for RHEL, ***wwwrun*** for SLES, or ***www-data*** for Ubuntu
 
+     ```bash
+     cd /<source_root>/php-src
+     ./buildconf --force
+     USER=<user> ./configure --datadir=/usr/local/share/php --localstatedir=/var --mandir=/usr/local/share/man --prefix=/usr/local --sysconfdir=/usr/local/etc --enable-bcmath --enable-calendar --enable-ctype --with-curl --enable-dba=shared --enable-exif --enable-filter --enable-flatfile --enable-fpm --enable-ftp  --enable-inifile --enable-mbstring --enable-mysqlnd --enable-opcache --enable-pcntl --enable-shmop --enable-simplexml --enable-sockets --enable-sysvsem --enable-sysvshm --enable-sysvmsg --enable-xmlreader --enable-xmlwriter --enable-zend-signals --enable-zip --disable-phpdbg --disable-phpdbg-webhelper --with-apxs2 --with-bz2 --with-config-file-path=/usr/local/etc --with-config-file-scan-dir=/usr/local/etc/conf.d --with-fpm-group=$USER --with-fpm-user=$USER --with-freetype-dir --with-gd --with-gdbm --with-gettext --with-gmp --with-iconv --with-jpeg-dir --with-kerberos --with-ldap --with-ldap-sasl  --with-mysql-sock=/var/lib/mysql/mysql.sock --with-mysqli=mysqlnd --with-openssl --with-pcre-regex --with-pdo-mysql=mysqlnd --with-pdo-odbc=unixODBC,/usr --with-pdo-pgsql --with-pdo-sqlite --with-pgsql --with-png-dir --with-readline --with-snmp --with-sqlite3 --with-unixODBC=/usr --with-xpm-dir=/usr --with-xsl --with-zlib --without-pcre-jit
+     make clean
+     make -j$(cat /proc/cpuinfo | grep 'processor ' | wc -l)
+     ```
 
-```
+#### b. With intl extensions (certain distributions may require to download and install third parties source packages)
 
-6. `$SOURCE_ROOT/couchbase/platform/include/platform/crc32c.h`
+* Install extensions dependencies
+  * RHEL (6.10) and SLES (12 SP4, 15) Build ICU
 
-```bash
-cd $SOURCE_ROOT
-cat <<EOF | patch -p0
-+++ couchbase/platform/include/platform/crc32c.h
-@@ -39,7 +39,7 @@
- // To fix will require refactoring to hide the X86 dependencies when
- // built on another platform.
- //
--#if !defined(__x86_64__) && !defined(_M_X64) && !defined(_M_IX86)
-+#if !defined(__x86_64__) && !defined(_M_X64) && !defined(_M_IX86) && !defined(__s390x__)
- #error "crc32c requires X86 SSE4.2 for hardware acceleration"
- #endif
-EOF
+    ```bash
+    cd /<source_root>
+    wget http://download.icu-project.org/files/icu4c/55.1/icu4c-55_1-src.tgz
+    tar zxf icu4c-55_1-src.tgz
+    cd icu/source
+    test -f /usr/include/xlocale.h || sudo ln -sf /usr/include/locale.h /usr/include/xlocale.h
+    ./configure --prefix=/usr/local && make
+    sudo make install
+    sudo ldconfig /usr/local/lib
+    ```
 
+  * RHEL (7.5, 7.6)
 
-```
+    ```bash
+    sudo yum install libicu-devel icu
+    ```
 
-7. `$SOURCE_ROOT/couchbase/platform/src/crc32c.cc`
+  * Ubuntu (16.04, 18.04, 19.04)
 
-```bash
-cd $SOURCE_ROOT
-cat <<EOF | patch -p0
-+++ couchbase/platform/src/crc32c.cc
-@@ -52,6 +52,7 @@
- //
+    ```bash
+    sudo apt-get install libicu-dev
+    ```
 
- #include "platform/crc32c.h"
-+#include <crc32-s390x.h>
- #include "crc32c_private.h"
+* Convert resource bundles to correct format
 
- #include <stdint.h>
-@@ -60,7 +61,7 @@
- // select header file for cpuid.
- #if defined(WIN32)
- #include <intrin.h>
--#elif defined(__clang__) || defined(__GNUC__)
-+#elif defined(__clang__) || defined(__GNUC__) && !defined(__s390x__)
- #include <cpuid.h>
- #endif
+  ```bash
+  cd /<source_root>/php-src
+  icupkg -tb ext/intl/tests/_files/resourcebundle/root.res
+  icupkg -tb ext/intl/tests/_files/resourcebundle/es.res
+  icupkg -tb ext/intl/tests/_files/resourcebundle/res_index.res
+  ```
 
-@@ -368,10 +369,10 @@
- // If SSE4.2 is available then hardware acceleration is used.
- //
- crc32c_function setup_crc32c() {
--    const uint32_t SSE42 = 0x00100000;
-+//    const uint32_t SSE42 = 0x00100000;
- 
-     crc32c_function f = crc32c_sw;
--
-+/*
- #if defined(WIN32)
-     std::array<int, 4> registers = {{0,0,0,0}};
-     __cpuid(registers.data(), 1);
-@@ -383,7 +384,7 @@
-     if (registers[2] & SSE42) {
-         f = crc32c_hw;
-     }
--
-+*/
-     return f;
- }
- 
+  ***Note***: If `icupkg` command is not found, make sure `/usr/local/sbin` is in the `PATH` environment variable, you can add it via `export PATH=$PATH:/usr/local/sbin`
 
-EOF
+* Build with the extensions
+  * CLI and CGI SAPIs only
 
+    ```bash
+    cd /<source_root>/php-src
+    ./buildconf --force
+    ./configure --datadir=/usr/local/share/php --localstatedir=/var --mandir=/usr/local/share/man --prefix=/usr/local --sysconfdir=/usr/local/etc --enable-bcmath --enable-calendar --enable-ctype --with-curl --enable-dba=shared --enable-exif --enable-filter --enable-flatfile --enable-fpm --enable-ftp  --enable-inifile --enable-intl --enable-mbstring --enable-mysqlnd --enable-opcache --enable-pcntl --enable-shmop --enable-simplexml --enable-sockets --enable-sysvsem --enable-sysvshm --enable-sysvmsg --enable-xmlreader --enable-xmlwriter --enable-zend-signals --enable-zip --disable-phpdbg --disable-phpdbg-webhelper --with-bz2 --with-config-file-path=/usr/local/etc --with-config-file-scan-dir=/usr/local/etc/conf.d --with-freetype-dir --with-gd --with-gdbm --with-gettext --with-gmp --with-iconv --with-jpeg-dir --with-kerberos --with-ldap --with-ldap-sasl  --with-mysql-sock=/var/lib/mysql/mysql.sock --with-mysqli=mysqlnd --with-openssl --with-pcre-regex --with-pdo-mysql=mysqlnd --with-pdo-odbc=unixODBC,/usr --with-pdo-pgsql --with-pdo-sqlite --with-pgsql --with-png-dir --with-readline --with-snmp --with-sqlite3 --with-unixODBC=/usr --with-xpm-dir=/usr --with-xsl --with-zlib --without-pcre-jit
+    make clean
+    make -j$(cat /proc/cpuinfo | grep 'processor ' | wc -l)
+    ```
 
-```
+  * CLI, CGI SAPIs, and Apache HTTP Server
+    1. Install Apache with development headers
+       * RHEL (6.10, 7.5, 7.6)
 
-8. `$SOURCE_ROOT/couchbase/platform/tests/CMakeLists.txt`
+         ```bash
+         sudo yum install httpd httpd-devel
+         ```
 
-```bash
-cd $SOURCE_ROOT
-cat <<EOF | patch -p0
-+++ couchbase/platform/tests/CMakeLists.txt
-@@ -5,7 +5,7 @@
- ADD_SUBDIRECTORY(checked_snprintf)
- ADD_SUBDIRECTORY(cjson)
- ADD_SUBDIRECTORY(corestore)
--ADD_SUBDIRECTORY(crc32)
-+#ADD_SUBDIRECTORY(crc32)
- ADD_SUBDIRECTORY(dirutils)
- ADD_SUBDIRECTORY(gethrtime)
- ADD_SUBDIRECTORY(gettimeofday)
-EOF
+       * SLES (12 SP4, 15)
 
+         ```bash
+         sudo zypper install apache2 apache2-devel which w3m
+         ```
 
-```
+       * Ubuntu (16.04, 18.04, 19.04)
 
-9. `$SOURCE_ROOT/couchbase/goproj/src/github.com/couchbase/indexing/secondary/memdb/skiplist/skiplist.go `
+         ```bash
+         sudo apt-get install apache2 apache2-dev
+         ```
+
+    2. Build with apxs2
+
+       ***Note:*** Replace `<user>` below with ***apache*** for RHEL, ***wwwrun*** for SLES, or ***www-data*** for Ubuntu
+
+       ```bash
+       cd /<source_root>/php-src
+       ./buildconf --force
+       USER=<user> ./configure --datadir=/usr/local/share/php --localstatedir=/var --mandir=/usr/local/share/man --prefix=/usr/local --sysconfdir=/usr/local/etc --enable-bcmath --enable-calendar --enable-ctype --with-curl --enable-dba=shared --enable-exif --enable-filter --enable-flatfile --enable-fpm --enable-ftp  --enable-inifile --enable-intl --enable-mbstring --enable-mysqlnd --enable-opcache --enable-pcntl --enable-shmop --enable-simplexml --enable-sockets --enable-sysvsem --enable-sysvshm --enable-sysvmsg --enable-xmlreader --enable-xmlwriter --enable-zend-signals --enable-zip --disable-phpdbg --disable-phpdbg-webhelper --with-apxs2 --with-bz2 --with-config-file-path=/usr/local/etc --with-config-file-scan-dir=/usr/local/etc/conf.d --with-fpm-group=$USER --with-fpm-user=$USER --with-freetype-dir --with-gd --with-gdbm --with-gettext --with-gmp --with-iconv --with-jpeg-dir --with-kerberos --with-ldap --with-ldap-sasl  --with-mysql-sock=/var/lib/mysql/mysql.sock --with-mysqli=mysqlnd --with-openssl --with-pcre-regex --with-pdo-mysql=mysqlnd --with-pdo-odbc=unixODBC,/usr --with-pdo-pgsql --with-pdo-sqlite --with-pgsql --with-png-dir --with-readline --with-snmp --with-sqlite3 --with-unixODBC=/usr --with-xpm-dir=/usr --with-xsl --with-zlib --without-pcre-jit
+       make clean
+       make -j$(cat /proc/cpuinfo | grep 'processor ' | wc -l)
+       ```
+
+#### 5) Run test cases (Optional)
 
 ```bash
-bind 'set disable-completion on'
-cd $SOURCE_ROOT
-cat <<EOF | patch -p0
-+++ couchbase/goproj/src/github.com/couchbase/indexing/secondary/memdb/skiplist/skiplist.go
-@@ -74,12 +74,13 @@
- 	}
- 
- 	if cfg.UseMemoryMgmt {
--		s.freeNode = func(n *Node) {
--			if Debug {
--				debugMarkFree(n)
--			}
--			cfg.Free(unsafe.Pointer(n))
--		}
-+		s.freeNode = func(*Node) {}
-+		//s.freeNode = func(n *Node) {
-+		//	if Debug {
-+		//		debugMarkFree(n)
-+		//	}
-+		//	cfg.Free(unsafe.Pointer(n))
-+		//}
- 	} else {
- 		s.freeNode = func(*Node) {}
- 	}
-EOF
-bind 'set disable-completion off'
-
-
+make test
 ```
 
-10. `$SOURCE_ROOT/couchbase/kv_engine/daemon/subdocument_validators.cc`
+_**Note:**_ _There are test case failures, most of which are also observed on Intel x86 platform. These failures can be ignored._
+
+#### 6) Install PHP
 
 ```bash
-cd $SOURCE_ROOT
-cat <<EOF | patch -p0
-+++ couchbase/kv_engine/daemon/subdocument_validators.cc
-@@ -435,7 +435,7 @@
- 
-     if ((req->request.magic != PROTOCOL_BINARY_REQ) ||
-         (req->request.keylen == 0) ||
--        (req->request.bodylen < minimum_body_len) ||
-+        (htonl(__bswap_32(req->request.bodylen)) < minimum_body_len) ||
-         (req->request.datatype != PROTOCOL_BINARY_RAW_BYTES)) {
-         return PROTOCOL_BINARY_RESPONSE_EINVAL;
-     }
-EOF
-
-
-```
-
-11.	`$SOURCE_ROOT/couchbase/benchmark/src/cycleclock.h`
-
-```bash
-cd $SOURCE_ROOT
-cat <<EOF | patch -p0
-+++ couchbase/benchmark/src/cycleclock.h
-@@ -82,6 +82,11 @@
-   uint64_t low, high;
-   __asm__ volatile("rdtsc" : "=a"(low), "=d"(high));
-   return (high << 32) | low;
-+#elif defined(__s390__) // Covers both s390 and s390x.
-+  // Return the CPU clock.
-+  uint64_t tsc;
-+  asm("stck %0" : "=Q"(tsc) : : "cc");
-+  return tsc;
- #elif defined(__powerpc__) || defined(__ppc__)
-   // This returns a time-base, which is not always precisely a cycle-count.
-   int64_t tbl, tbu0, tbu1;
-EOF
-
-
-```
-
-12. `$SOURCE_ROOT/couchbase/platform/include/platform/cacheline_padded.h`
-
-```bash
-cd $SOURCE_ROOT
-cat <<EOF | patch -p0
-+++ couchbase/platform/include/platform/cacheline_padded.h
-@@ -20,7 +20,7 @@
- // expect this to be a single cache line (64B on x86-64), but on
- // Sandybridge (at least) it has been observed that pairs of
- // cachelines can interfere with each other.
--#define FALSE_SHARING_RANGE 128
-+#define FALSE_SHARING_RANGE 64
-
- namespace cb {
-EOF
-
-
-```
-
-13. `$SOURCE_ROOT/couchbase/kv_engine/engines/ep/src/ep_engine.cc`
-
-```bash
-cd $SOURCE_ROOT
-cat <<EOF | patch -p0
-+++ couchbase/kv_engine/engines/ep/src/ep_engine.cc
-@@ -4353,7 +4353,7 @@
-             vb_id);
-
-         // Get key stats
--        uint16_t keystatus = 0;
-+        uint8_t keystatus = 0;
-         struct key_stats kstats;
-         memset(&kstats, 0, sizeof(key_stats));
-         ENGINE_ERROR_CODE rv = kvBucket->getKeyStats(
-EOF
-
-
-```
-
-
-14. `$SOURCE_ROOT/couchbase/kv_engine/engines/ep/src/tagged_ptr.h`
-
-```bash
-cd $SOURCE_ROOT
-cat <<EOF | patch -p0
-+++ couchbase/kv_engine/engines/ep/src/tagged_ptr.h
-@@ -19,7 +19,7 @@
-
- #include <memory>
-
--#if !__x86_64__ && !_M_X64
-+#if !__x86_64__ && !_M_X64 && !__s390x__
- #error "TaggedPtr is x64 specific code.  Not tested on other architectures"
- #endif
-EOF
-
-
-```
-
-15. `$SOURCE_ROOT/couchbase/tlm/cmake/Modules/CBDownloadDeps.cmake`
-
-```bash
-cd $SOURCE_ROOT
-cat <<'EOF' | patch -p0
-+++ couchbase/tlm/cmake/Modules/CBDownloadDeps.cmake
-@@ -269,7 +269,11 @@
-       SET (_gofile "go${GOVERSION}.freebsd-amd64.tar.gz")
-     ELSE ()
-       # Presumed Linux
--      SET (_gofile "go${GOVERSION}.linux-amd64.tar.gz")
-+      IF (_arch STREQUAL "s390x")
-+        SET (_gofile "go${GOVERSION}.linux-s390x.tar.gz")
-+      ELSE ()
-+        SET (_gofile "go${GOVERSION}.linux-amd64.tar.gz")
-+      ENDIF ()
-     ENDIF ()
-     SET (_cachefile "${CB_DOWNLOAD_DEPS_CACHE}/${_gofile}")
-     IF (NOT EXISTS "${_cachefile}")
-EOF
-
-
-```
-
-16. `$SOURCE_ROOT/couchbase/kv_engine/engines/ep/tests/ep_testsuite_xdcr.cc`
-
-```bash
-cd $SOURCE_ROOT
-cat <<EOF | patch -p0
-+++ couchbase/kv_engine/engines/ep/tests/ep_testsuite_xdcr.cc
-@@ -2384,7 +2384,7 @@
-     itemMeta.flags = 0xdeadbeef;
-
-     // Watson (4.6) accepts valid encodings, but ignores them
--    std::vector<char> junkMeta = {-2,-1,2,3};
-+    std::vector<char> junkMeta = {char(-2),char(-1),2,3};
-
-     int force = 0;
-EOF
-
-
-```
-
-17. `$SOURCE_ROOT/couchbase/platform/include/platform/n_byte_integer.h`
-
-```bash
-cd $SOURCE_ROOT
-cat <<EOF | patch -p0
-+++ couchbase/platform/include/platform/n_byte_integer.h
-@@ -98,12 +98,20 @@
-     /// @return the current value as a uint64_t
-     uint64_t load() const {
-         uint64_t value = 0;
-+#if __s390x__
-+	std::copy_n(counter.begin(), N, ((8-N)+reinterpret_cast<uint8_t*>(&value)));
-+#else
-         std::copy_n(counter.begin(), N, reinterpret_cast<uint8_t*>(&value));
-+#endif
-         return value;
-     }
- 
-     void store(uint64_t value) {
-+#if __s390x__
-+        std::copy_n((reinterpret_cast<uint8_t*>(&value)+(8-N)), N, counter.begin());
-+#else
-         std::copy_n(reinterpret_cast<uint8_t*>(&value), N, counter.begin());
-+#endif
-     }
- 
-     /// The current value of the n-byte integer
-EOF
-
-
-```
-
-18. `$SOURCE_ROOT/couchbase/couchstore/tests/views/index_headers.cc`
-
-```bash
-cd $SOURCE_ROOT
-cat <<EOF | patch -p0
-+++ couchbase/couchstore/tests/views/index_headers.cc
-@@ -343,7 +343,7 @@
-     size_t header_bin2_size = 0;
-     char *header_bin3 = NULL;
-     size_t header_bin3_size = 0;
--
-+#if !__s390x__
-     unsigned char header_bin[] = {
-         5,226,251,160,170,107,207,39,248,218,139,62,137,58,95,46,204,10,12,1,0,64,0,
-         254,1,0,218,1,0,0,136,5,1,4,0,136,254,127,0,218,127,0,8,0,83,119,9,1,254,128,
-@@ -361,7 +361,28 @@
-         0,254,154,0,46,154,0,112,1,0,4,0,5,0,10,0,60,0,62,0,2,0,11,0,15,0,2,0,58,0,
-         61,0,2,0,15,0,58,105,173,44,0,0,4,197,0,63,0,0,0,0,4,197
-     };
--
-+#else
-+    unsigned char header_bin[] = {
-+        5,226,251,160,170,107,207,39,248,218,139,62,137,58,95,46,204,10,12,1,0,64,0,
-+        254,1,0,218,1,0,0,136,5,1,4,0,136,254,127,0,218,127,0,8,0,83,119,9,1,254,128,
-+        0,222,128,0,0,36,5,121,20,136,0,0,58,0,1,1,11,12,4,197,0,2,13,8,0,3,13,
-+        8,0,4,13,8,0,5,13,8,0,6,13,8,0,7,13,8,0,8,13,8,0,9,13,8,0,10,
-+        13,8,0,12,13,8,0,13,13,8,0,14,13,8,0,16,13,8,0,17,13,8,0,18,
-+        13,8,0,19,13,8,0,20,13,8,0,21,13,8,0,22,13,8,0,23,13,8,0,24,
-+        13,8,0,25,13,8,0,26,13,8,0,27,13,8,0,28,13,8,0,29,13,8,0,30,
-+        13,8,0,31,13,8,0,32,13,8,0,33,13,8,0,34,13,8,0,35,13,8,37,19,
-+        12,4,197,0,37,13,16,0,38,13,8,0,39,13,8,0,40,13,8,0,41,13,8,0,
-+        42,13,8,0,43,13,8,0,44,13,8,0,45,13,8,0,46,13,8,0,47,13,8,0,
-+        48,13,8,0,49,13,8,0,50,13,8,0,51,13,8,0,52,13,8,0,53,13,8,0,
-+        54,13,8,0,55,13,8,0,56,13,8,0,57,13,8,0,59,13,8,0,60,13,8,0,
-+        62,13,8,64,145,0,0,0,24,174,99,0,0,0,19,159,140,0,0,1,49,254,101,3,
-+        226,101,3,0,255,13,1,32,2,0,152,0,0,0,44,71,93,1,148,4,152,106,254,148,
-+        0,254,148,0,5,148,24,0,5,55,56,49,52,52,5,154,8,63,200,207,1,154,4,129,
-+        243,254,154,0,254,154,0,46,154,0,112,1,0,4,0,5,0,10,0,60,0,62,0,2,
-+        0,11,0,15,0,2,0,58,0,61,0,2,0,15,0,58,105,173,44,0,0,4,197,0,
-+        63,0,0,0,0,4,197
-+    };
-+#endif
-     fprintf(stderr, "Decoding an index header v1...\n");
-     header = test_index_header_decoding_v1((const char*)header_bin, sizeof(header_bin));
- 
-@@ -395,7 +416,7 @@
-     size_t header_bin2_size = 0;
-     char *header_bin3 = NULL;
-     size_t header_bin3_size = 0;
--
-+#if !__s390x__
-     unsigned char header_bin[] = {
-         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,237,14,12,2,0,32,0,254,1,0,234,1,0,12,1,32,0,
-         24,254,127,0,234,127,0,16,0,144,0,64,34,254,128,0,238,128,0,12,0,0,32,4,61,
-@@ -421,7 +442,38 @@
-         92,62,36,0,0,27,58,36,0,129,120,62,36,0,0,28,54,36,0,133,148,62,36,0,0,29,58,
-         36,0,129,176,62,36,0,0,30,58,36,0,129,204,62,36,0,0,31,58,36,0,0,193
-     };
--
-+#else
-+    unsigned char header_bin[] = {
-+        0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,237,14,12,2,0,32,0,254,
-+        1,0,234,1,0,12,1,32,0,24,254,127,0,234,127,0,16,0,144,0,64,34,254,128,
-+        0,238,128,0,12,0,0,32,4,61,130,0,1,5,140,8,1,0,2,5,8,8,4,0,
-+        3,5,8,8,9,0,4,5,8,8,16,0,5,5,8,8,25,0,6,5,8,8,36,0,
-+        7,5,8,8,49,0,8,5,8,8,64,0,9,5,8,8,81,0,10,5,8,8,100,0,
-+        11,5,8,8,121,0,12,5,8,8,144,0,13,5,8,8,169,0,14,5,8,8,196,0,
-+        15,5,8,8,225,0,16,1,8,12,1,0,0,17,5,8,8,33,0,18,5,8,8,68,
-+        0,19,5,8,8,105,0,20,5,8,8,144,0,21,5,8,8,185,0,22,5,8,8,228,
-+        0,23,1,8,4,2,17,41,196,12,2,64,0,25,5,16,8,113,0,26,5,8,8,164,
-+        0,27,5,8,8,217,0,28,1,8,12,3,16,0,29,5,8,8,73,0,30,5,8,8,
-+        132,0,31,5,8,0,193,9,112,4,0,123,1,14,32,2,55,114,101,100,118,97,108,2,
-+        9,125,4,9,41,1,21,4,3,21,9,21,0,50,9,21,4,13,128,1,21,4,34,197,
-+        9,21,52,51,0,0,1,0,5,0,2,0,14,0,28,0,1,37,62,16,1,0,28,0,
-+        2,53,62,17,102,65,234,32,2,97,117,117,105,100,49,50,51,1,66,1,1,28,97,110,
-+        111,116,104,101,114,49,1,12,5,1,0,1,66,36,0,0,1,58,36,0,33,160,62,72,
-+        0,0,2,58,36,0,33,188,62,36,0,0,3,58,36,0,33,216,62,36,0,0,4,58,
-+        36,0,33,244,62,36,0,0,5,58,36,0,65,16,62,36,0,0,6,58,36,0,65,44,
-+        62,36,0,0,7,58,36,0,65,72,62,36,0,0,8,58,36,0,65,100,62,36,0,0,
-+        9,58,36,0,65,128,62,36,0,0,10,58,36,0,65,156,62,36,0,0,11,58,36,0,
-+        8,121,0,12,66,36,0,0,12,58,36,0,65,212,62,72,0,0,13,58,36,0,65,240,
-+        62,36,0,0,14,58,36,0,8,196,0,15,66,36,0,0,15,58,36,0,97,40,62,72,
-+        0,0,16,54,36,0,101,68,62,36,0,0,17,58,36,0,97,96,62,36,0,0,18,58,
-+        36,0,97,124,62,36,0,0,19,58,36,0,97,152,62,36,0,0,20,58,36,0,97,180,
-+        62,36,0,0,21,58,36,0,97,208,62,36,0,0,22,58,36,0,8,228,0,23,66,36,
-+        0,0,23,54,36,0,0,2,129,8,62,72,0,0,24,58,36,0,129,36,62,36,0,0,
-+        25,58,36,0,129,64,62,36,0,0,26,58,36,0,129,92,62,36,0,0,27,58,36,0,
-+        129,120,62,36,0,0,28,54,36,0,133,148,62,36,0,0,29,58,36,0,129,176,62,36,
-+        0,0,30,58,36,0,129,204,62,36,0,0,31,58,36,0,0,193
-+    };
-+#endif
-     fprintf(stderr, "Decoding an index header v2...\n");
-     header = test_index_header_decoding_v2(
-         (const char*)header_bin, sizeof(header_bin));
-EOF
-
-
-```
-
-19. `$SOURCE_ROOT/couchbase/couchstore/tests/views/spatial.cc`
-
-```bash
-cd $SOURCE_ROOT
-cat <<EOF | patch -p0
-+++ couchbase/couchstore/tests/views/spatial.cc
-@@ -280,6 +280,7 @@
-     char encoded[66];
-     double mbb[] = {6.3, 18.7};
-     double mbb2[] = {1.0, 3.0, 30.33, 31.33, 15.4, 138.7, 7.8, 7.8};
-+#if !__s390x__
-     unsigned char expected[] = {
-         0x00, 0x02, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x19, 0x40,
-         0x33, 0x33, 0x33, 0x33, 0x33, 0xb3, 0x32, 0x40
-@@ -293,7 +294,22 @@
-         0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x1f, 0x40, 0x33, 0x33,
-         0x33, 0x33, 0x33, 0x33, 0x1f, 0x40
-     };
--
-+#else
-+    unsigned char expected[] = {
-+        0x00, 0x02, 0x40, 0x19, 0x33, 0x33, 0x33, 0x33,
-+        0x33, 0x33, 0x40, 0x32, 0xb3, 0x33, 0x33, 0x33, 0x33, 0x33,
-+    };
-+    unsigned char expected2[] = {
-+        0x00, 0x08, 0x3f, 0xf0, 0x00, 0x00, 0x00, 0x00,
-+        0x00, 0x00, 0x40, 0x08, 0x00, 0x00, 0x00, 0x00,
-+        0x00, 0x00, 0x40, 0x3e, 0x54, 0x7a, 0xe1, 0x47,
-+        0xae, 0x14, 0x40, 0x3f, 0x54, 0x7a, 0xe1, 0x47,
-+        0xae, 0x14, 0x40, 0x2e, 0xcc, 0xcc, 0xcc, 0xcc,
-+        0xcc, 0xcd, 0x40, 0x61, 0x56, 0x66, 0x66, 0x66,
-+        0x66, 0x66, 0x40, 0x1f, 0x33, 0x33, 0x33, 0x33,
-+        0x33, 0x33, 0x40, 0x1f, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33
-+    };
-+#endif
-     fprintf(stderr, "Running encode spatial key tests\n");
- 
-     mbb_struct.mbb = mbb;
-@@ -325,6 +341,7 @@
- void test_decode_spatial_key()
- {
-     sized_mbb_t decoded;
-+#if !__s390x__
-     unsigned char mbb[] = {
-         0x00, 0x02, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x19, 0x40,
-         0x33, 0x33, 0x33, 0x33, 0x33, 0xb3, 0x32, 0x40
-@@ -338,6 +355,24 @@
-         0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x1f, 0x40, 0x33, 0x33,
-         0x33, 0x33, 0x33, 0x33, 0x1f, 0x40
-     };
-+#else
-+    unsigned char mbb[] = {
-+       0x00, 0x02, 0x40, 0x19, 0x33, 0x33, 0x33, 0x33,
-+       0x33, 0x33, 0x40, 0x32, 0xb3, 0x33, 0x33, 0x33, 0x33, 0x33
-+    };
-+    unsigned char mbb2[] = {
-+       0x00, 0x08, 0x3f, 0xf0, 0x00, 0x00, 0x00, 0x00,
-+       0x00, 0x00, 0x40, 0x08, 0x00, 0x00, 0x00, 0x00,
-+       0x00, 0x00, 0x40, 0x3e, 0x54, 0x7a, 0xe1, 0x47,
-+       0xae, 0x14, 0x40, 0x3f, 0x54, 0x7a, 0xe1, 0x47,
-+       0xae, 0x14, 0x40, 0x2e, 0xcc, 0xcc, 0xcc, 0xcc,
-+       0xcc, 0xcd, 0x40, 0x61, 0x56, 0x66, 0x66, 0x66,
-+       0x66, 0x66, 0x40, 0x1f, 0x33, 0x33, 0x33, 0x33,
-+       0x33, 0x33, 0x40, 0x1f, 0x33, 0x33, 0x33, 0x33,
-+       0x33, 0x33
-+    };
-+
-+#endif
-     double expected[] = {6.3, 18.7};
-     double expected2[] = {1.0, 3.0, 30.33, 31.33, 15.4, 138.7, 7.8, 7.8};
-EOF
-
-
-```
-
-*	Patch the following file manually as shown in the diff output
-
-20. `$SOURCE_ROOT/couchbase/tlm/cmake/Modules/FindCouchbaseNlohmannJson.cmake`
-
-*	In the following, substitute the actual directory for <source_root>
-
-```diff
-@@ -3,7 +3,7 @@
- #
- #  NLOHMANN_JSON_INCLUDE_DIR
-
--SET(_nhlomann_json_exploded ${CMAKE_BINARY_DIR}/tlm/deps/json.exploded)
-+SET(_nhlomann_json_exploded <source_root>/json/)
-```
-
-
-*	Patch the following file using the in-line script as shown (when required -- Ubuntu 16.04 and 18.04 only)
-
-21. `$SOURCE_ROOT/couchbase/tlm/cmake/Modules/FindCouchbaseLibevent.cmake`
-
-```bash
-cd $SOURCE_ROOT
-cat <<EOF | patch -p0
-+++ couchbase/tlm/cmake/Modules/FindCouchbaseLibevent.cmake
-@@ -44,7 +44,10 @@
-     get_filename_component(${_dirname} ${resolved} DIRECTORY)
-   endif ()
- endmacro(get_directory _dirname filename)
--
-+set(LIBEVENT_INCLUDE_DIR /usr/include)
-+set(LIBEVENT_EXTRA_LIB /usr/lib/s390x-linux-gnu/libevent_extra.so)
-+set(LIBEVENT_CORE_LIB /usr/lib/s390x-linux-gnu/libevent_core.so)
-+set(LIBEVENT_THREAD_LIB /usr/lib/s390x-linux-gnu/libevent_pthreads.so)
- set(_libevent_exploded ${CMAKE_BINARY_DIR}/tlm/deps/libevent.exploded)
- set(_libevent_library_dir ${CMAKE_INSTALL_PREFIX})
-EOF
-
-```
-
-*	Patch the following files using the in-line scripts as shown (RHEL 8 only)
-
-22. `$SOURCE_ROOT/couchbase/tlm/cmake/Modules/FindCouchbaseLibevent.cmake
-
-```bash
-cd $SOURCE_ROOT
-cat << EOF | patch -p0 -F3
-+++ couchbase/tlm/cmake/Modules/FindCouchbaseLibevent.cmake
-@@ -44,7 +44,10 @@
-     get_filename_component(${_dirname} ${resolved} DIRECTORY)
-   endif ()
- endmacro(get_directory _dirname filename)
--
-+set(LIBEVENT_INCLUDE_DIR /usr/include)
-+set(LIBEVENT_EXTRA_LIB /usr/local/lib/libevent_extra.so)
-+set(LIBEVENT_CORE_LIB /usr/local/lib/libevent_core.so)
-+set(LIBEVENT_THREAD_LIB /usr/local/lib/libevent_pthreads.so)
- set(_libevent_exploded ${CMAKE_BINARY_DIR}/tlm/deps/libevent.exploded)
- set(_libevent_library_dir ${CMAKE_INSTALL_PREFIX})
- 
-EOF
-
-```
-
-23. `$SOURCE_ROOT/couchbase/sigar/src/CMakeLists.txt
-
-```bash
-cd $SOURCE_ROOT
-cat << EOF | patch -p0 -F3
-+++ couchbase/sigar/src/CMakeLists.txt
-@@ -11,11 +11,13 @@
-   # Fedora 28+ has removed Sun RPC interface from glibc
-   # https://fedoraproject.org/wiki/Changes/SunRPCRemoval
-   CHECK_INCLUDE_FILES(rpc/rpc.h HAVE_RPC_RPC_H)
-+  SET(HAVE_RPC_RPC_H False)
-   IF(NOT HAVE_RPC_RPC_H)
-     INCLUDE(FindPkgConfig)
-     PKG_SEARCH_MODULE(TIRPC libtirpc)
-+    SET(TIRPC_FOUND True)
-     IF(TIRPC_FOUND)
--      SET(SIGAR_LINK_FLAGS \${TIRPC_LDFLAGS})
-+      SET(SIGAR_LINK_FLAGS /usr/lib64/libtirpc.so)
-       INCLUDE_DIRECTORIES(${TIRPC_INCLUDE_DIRS})
-     ENDIF(TIRPC_FOUND)
-   ENDIF(NOT HAVE_RPC_RPC_H)
-EOF
-
-```
-
-### 3.3:  Replace Boltdb package
-
-
-```bash
-	cd $SOURCE_ROOT/couchbase/godeps/src/github.com/
-	sudo mv boltdb boltdb_ORIG
-	sudo mkdir boltdb
-	sudo chmod ugo+rwx boltdb
-	cd boltdb
-	git clone https://github.com/boltdb/bolt.git
-	cd bolt/
-	git checkout v1.3.0
-```
-
-### 3.4:  Add s390x crc32 support
-
-
-```bash
-	cd $SOURCE_ROOT
-	git clone https://github.com/linux-on-ibm-z/crc32-s390x.git
-	cd crc32-s390x
-	export CC=/usr/bin/gcc
-```
-
-
-*	Patch the following file using the in-line script as shown (when required -- SLES 12 SP4, and RHEL only)
-
-1.	`$SOURCE_ROOT/crc32-s390x/Makefile`
-
-
-```bash
-bind 'set disable-completion on'
-cd $SOURCE_ROOT
-cat <<'EOF' | patch -p0
-+++ crc32-s390x/Makefile
-@@ -1,4 +1,4 @@
--CFLAGS=-Icrc32-vpmsum
-+CFLAGS=-Icrc32-vpmsum -march=z13
- 
- CRC32_POLY=0x04C11DB7
- CRC32C_POLY=0x1EDC6F41
-@@ -22,10 +22,10 @@
- all: $(PROGS)
- 
- crc32be-vx.o: crc32be-vx.S
--	$(CC) -c crc32be-vx.S
-+	$(CC) -march=z13 -c crc32be-vx.S
- 
- crc32le-vx.o: crc32le-vx.S
--	$(CC) -c crc32le-vx.S
-+	$(CC) -march=z13 -c crc32le-vx.S
- 
- libcrc32_s390x.a: crc32-s390x.o crc32be-vx.o crc32le-vx.o
- 	ar rcs $@ $^ 
-EOF
-
-bind 'set disable-completion off'
-```
-
-*	For all platforms
-
-```bash
-	cd $SOURCE_ROOT/crc32-s390x
-	make && sudo cp crc32-s390x.h /usr/local/include/
-```
-
-	* For RHEL
-
-```
-	sudo cp libcrc32_s390x.a /usr/local/lib64/
-```
-
-	* For Ubuntu
-
-```
-	sudo cp libcrc32_s390x.a /usr/local/lib/
-```
-
-	* For SLES
-
-```
-	sudo cp libcrc32_s390x.a /usr/local/lib/
-	sudo cp libcrc32_s390x.a /usr/local/lib64/
-```
-
-### 3.5:  Replace the sys package
-
-```bash
-cd $SOURCE_ROOT/couchbase/godeps/src/golang.org/x/
-sudo mv sys sys_ORIG
-git clone https://github.com/golang/sys.git
-```
-
-### 3.6:  Set environment variables
-
-*	Set environment variable -- all platforms
-
-```bash
-	export CB_MULTI_GO=0
-```
-
-
-*	Set environment variable (Ubuntu 16.04 only)
-
-```bash
-	export LD_LIBRARY_PATH=/usr/local/lib64/:/usr/lib:/usr/lib64:/usr/local/lib/
-	export LD_LIBRARY_PATH=$SOURCE_ROOT/couchbase/build/kv_engine:$LD_LIBRARY_PATH
-```
-
-### 3.7:  Install go tool yacc
-
-```bash
-	export GOPATH=$HOME/go
-	go get -u golang.org/x/tools/cmd/goyacc
-```
-
-	*  RHEL
-	
-```bash
-	sudo ln -s $GOPATH/bin/goyacc /usr/lib/golang/pkg/tool/linux_s390x/
-	sudo ln -sf /usr/lib/golang/pkg/tool/linux_s390x/goyacc /usr/lib/golang/pkg/tool/linux_s390x/yacc
-	sudo chmod -f 755 /usr/lib/golang/pkg/tool/linux_s390x/goyacc
-```
-   *  Ubuntu
-   
-```bash
-	sudo cp $HOME/go/bin/goyacc /usr/lib/go-1.10/pkg/tool/linux_s390x/
-	sudo chown root:root /usr/lib/go-1.10/pkg/tool/linux_s390x/goyacc
-	sudo chmod -f 755 /usr/lib/go-1.10/pkg/tool/linux_s390x/goyacc
-	sudo ln -sf /usr/lib/go-1.10/pkg/tool/linux_s390x/goyacc /usr/lib/go-1.10/pkg/tool/linux_s390x/yacc
-```
-
-   *  SLES
-   
-```bash 
-   sudo cp $HOME/go/bin/goyacc  /usr/lib64/go/1.11/pkg/tool/linux_s390x/
-   sudo chown root:root  /usr/lib64/go/1.11/pkg/tool/linux_s390x/goyacc
-   sudo chmod -f 755  /usr/lib64/go/1.11/pkg/tool/linux_s390x/goyacc
-   sudo ln -sf /usr/lib64/go/1.11/pkg/tool/linux_s390x/goyacc /usr/lib64/go/1.11/pkg/tool/linux_s390x/yacc
-```
-
-### 3.7:  Install  libtirpc (RHEL 8 only)
-
-
-```bash
-curl -LO https://sourceforge.net/projects/libtirpc/files/libtirpc/1.1.4/libtirpc-1.1.4.tar.bz2/download
-mv download libtirpc-1.1.4.tar.bz2
-tar -xvf libtirpc-1.1.4.tar.bz2
-cd libtirpc-1.1.4/
-./configure
-make
 sudo make install
-sudo cp -P /usr/lib64/libtirpc.* /usr/lib
-sudo cp /root/couchbase/libtirpc-1.1.4/tirpc/rpc/* /usr/include/rpc
-export CPATH=/root/couchbase/libtirpc-1.1.4/tirpc
-
+sudo install -m644 php.ini-production /usr/local/etc/php.ini
+sudo sed -i 's@php/includes"@&\ninclude_path = ".:/usr/local/lib/php"@' /usr/local/etc/php.ini
 ```
 
-
-
-## Step 4 :  Run the make command and start the building procedure
-
+#### 7) Verify install success
 
 ```bash
-	cd $SOURCE_ROOT/couchbase/
-	make
-```		
+php -v
+```
 
-## Step 5 : Run the test cases using ctest tool
+## Step 2: Configure PHP
 
-```bash
-	sudo ldconfig
-	cd $SOURCE_ROOT/couchbase/build/
-	ctest
-```    
-	***Note**:
-		As of publishing this recipe, the following errors occur exclusive to z.These are only problems
-		with the written test cases, and do not indicate problems in couch-base itself.
+### 1) PHP-FPM
 
-     - memcached-timestamp-test: fails if the user is in a timezone other than EDT
-	 -the following tests sometimes fail because of incorrect copying of their results into the returned value. The results are copied as little-endian values
-	 	int a big-endian 64-bit word (test-case only issue)
-             ep_testsuite_basic.ephemeral.comp_off
-             ep_testsuite_basic.ephemeral.comp_passive
-             ep_testsuite_basic.ephemeral.comp_activ
-	         ep_testsuite.value_eviction.comp_off
-	         ep_testsuite.value_eviction.comp_passive
-	         ep_testsuite.value_eviction.comp_active
-	         ep_testsuite.full_eviction.comp_off
-	         ep_testsuite.full_eviction.comp_passive
-	         ep_testsuite.full_eviction.comp_active
-	         ep_testsuite.ephemeral.comp_off
-	         ep_testsuite.ephemeral.comp_passive
-	         ep_testsuite.ephemeral.comp_active
-             ep_testsuite_dcp.value_eviction.comp_off
-             ep_testsuite_dcp.value_eviction.comp_passive
-             ep_testsuite_dcp.value_eviction.comp_active
-             ep_testsuite_dcp.full_eviction.comp_off
-             ep_testsuite_dcp.full_eviction.comp_passive
-             ep_testsuite_dcp.full_eviction.comp_active
-             ep_testsuite_dcp.ephemeral.comp_off
-             ep_testsuite_dcp.ephemeral.comp_passive
-             ep_testsuite_dcp.ephemeral.comp_active
-             ep_testsuite_checkpoint.value_eviction.comp_off
-             ep_testsuite_checkpoint.value_eviction.comp_passive
-             ep_testsuite_checkpoint.value_eviction.comp_active
-             ep_testsuite_checkpoint.full_eviction.comp_off
-             ep_testsuite_checkpoint.full_eviction.comp_passive
-             ep_testsuite_checkpoint.full_eviction.comp_active
-             ep_testsuite_checkpoint.ephemeral.comp_off
-             ep_testsuite_checkpoint.ephemeral.comp_passive
-             ep_testsuite_checkpoint.ephemeral.comp_active
-			 
-     - memcached-hostutils-test fails on some distros (example RHEL 7.7, SLES 12.4) due to a bug in the test code that sometimes causes 
-	    a port name sring to be interpreted as a number, which results in an exception being thrown 
-        (this is a test-case only issue)
-	 - cbsasl-password-database fails on Ubuntu 18.04 as the cyrpto algorithm being tested -- HMAC (SHA512) -- is not distributed in Ubuntu 18.04
-	 - memcached-auditconfig-test fails when json does not throw an exception when creating a string on a non-existant component -- this may not require an exception, 
-	 	and so is not a genuine failure
-	 - memcached_testapp.default.TransportProtocols/LegacyUsersTest fails on Ubuntu 18.04, as SCRAM-SH1 is no longer distributed (other algorithms are available)
-	 - memcached_testapp.(default & ep).TransportProtocols/XattrTest fail because they compare a little-endian crc32c result to the system crc32c, which is big-endian
-	 	(this is a test-case only issue)
-	 - sometimes ipv6 internet protocol is not configured.
-	   If this is the case, the following tests will fail as they test both ipv4 and ipv6
-	   (this is not exclusive to z)
-	         memcached_testapp.default.TransportProtocols/ArithmeticTest
-	         memcached_testapp.default.TransportProtocols/ArithmeticXattrOnTest
-	         memcached_testapp.default.TransportProtocols/BucketTest
-	         memcached_testapp.default.TransportProtocols/ClusterConfigTest
-	         memcached_testapp.default.TransportProtocols/DcpTest
-	         memcached_testapp.default.TransportProtocols/ErrmapTest
-	         memcached_testapp.default.TransportProtocols/GetSetTest
-	         memcached_testapp.default.TransportProtocols/GetSetSnappyOnOffTest
-	         memcached_testapp.default.TransportProtocols/LockTest
-	         memcached_testapp.default.TransportProtocols/NoAutoselectDefaultBucketTest
-	         memcached_testapp.default.TransportProtocols/RemoveTest
-	         memcached_testapp.default.TransportProtocols/SaslTest
-	         memcached_testapp.default.TransportProtocols/StatsTest
-	         memcached_testapp.default.TransportProtocols/NoBucketStatsTest
-	         memcached_testapp.default.TransportProtocols/TouchTest
-	         memcached_testapp.default.TransportProtocols/TuneMcbpSla
-	         memcached_testapp.default.TransportProtocols/WithMetaTest
-	         memcached_testapp.default.TransportProtocols/XattrTest
-	         memcached_testapp.default.TransportProtocols/SaslauthdTest
-	         memcached_testapp.ep.TransportProtocols/ArithmeticTest
-	         memcached_testapp.ep.TransportProtocols/ArithmeticXattrOnTest
-	         memcached_testapp.ep.TransportProtocols/BucketTest
-	         memcached_testapp.ep.TransportProtocols/ClusterConfigTest
-	         memcached_testapp.ep.TransportProtocols/DcpTest
-	         memcached_testapp.ep.TransportProtocols/ErrmapTest
-	         memcached_testapp.ep.TransportProtocols/GetSetTest
-	         memcached_testapp.ep.TransportProtocols/GetSetSnappyOnOffTest
-	         memcached_testapp.ep.TransportProtocols/LockTest
-	         memcached_testapp.ep.TransportProtocols/MiscTest
-	         memcached_testapp.ep.TransportProtocols/NoAutoselectDefaultBucketTest
-	         memcached_testapp.ep.TransportProtocols/RemoveTest
-	         memcached_testapp.ep.TransportProtocols/SaslTest
-	         memcached_testapp.ep.TransportProtocols/StatsTest
-	         memcached_testapp.ep.TransportProtocols/NoBucketStatsTest
-	         memcached_testapp.ep.TransportProtocols/TouchTest
-	         memcached_testapp.ep.TransportProtocols/TuneMcbpSla
-	         memcached_testapp.ep.TransportProtocols/WithMetaTest
-	         memcached_testapp.ep.TransportProtocols/XattrTest
-	         memcached_testapp.ep.TransportProtocols/SaslauthdTest
-	 - on some distros, python external library load function ctypes.CDLL() is not working.
-	   There are three test cases written in python which will fail if this is true (test-case problem only)
-	   (this is a test-case only issue)
-	   	     couchstore-purge
-		     couchstore-rewind
-		     couchstore-changecount
-     - SLES, the following tests fail due to a big-endian copy of a key integer to a floating representation, 
-	   which is assumed to be little-edian by the test code (test-case problem only)
-	          fdb_functional_test
-              compact_functional_test
-              mvcc_functional_test
-              multi_kv_functional_test
-              e2etest 
-	   
+* Modify the file /usr/local/etc/php-fpm.conf.default to set php-fpm pid:
+
+  ```bash
+  sudo sed -E -i 's/^;(pid.*)/\1/g' /usr/local/etc/php-fpm.conf.default
+  ```
+
+  ```diff
+  @@ -14,7 +14,7 @@
+  ; Pid file
+  ; Note: the default prefix is @EXPANDED_LOCALSTATEDIR@
+  ; Default Value: none
+  - ;pid = run/php-fpm.pid
+  + pid = run/php-fpm.pid
+
+  ; Error log file
+  ; If it's set to "syslog", log is sent to syslogd instead of being written
+  ```
+
+* Execute the following commands:
+
+  ```bash
+  sudo mv /usr/local/etc/php-fpm.conf.default /usr/local/etc/php-fpm.conf
+  sudo mv /usr/local/etc/php-fpm.d/www.conf.default /usr/local/etc/php-fpm.d/www.conf
+  ```
+
+  * RHEL (6.10)
+    * Modify the file /<source_root>/php-src/sapi/fpm/init.d.php-fpm.in to set php-fpm service environment variables:
+
+      ```diff
+      @@ -10,12 +10,12 @@
+       # Description:       starts the PHP FastCGI Process Manager daemon
+       ### END INIT INFO
+
+      -prefix=@prefix@
+      -exec_prefix=@exec_prefix@
+      +prefix=/usr/local
+      +exec_prefix=/usr/local
+
+      -php_fpm_BIN=@sbindir@/php-fpm
+      -php_fpm_CONF=@sysconfdir@/php-fpm.conf
+      -php_fpm_PID=@localstatedir@/run/php-fpm.pid
+      +php_fpm_BIN=/usr/local/sbin/php-fpm
+      +php_fpm_CONF=/usr/local/etc/php-fpm.conf
+      +php_fpm_PID=/var/run/php-fpm.pid
 
 
+       php_opts="--fpm-config $php_fpm_CONF --pid $php_fpm_PID"
+      ```
 
-## Step 6 : Start the server
+    * Execute the following commands:
 
-*	Use the below command to start Couchbase Server
+      ```bash
+      sudo cp /<source_root>/php-src/sapi/fpm/init.d.php-fpm.in /etc/init.d/php-fpm
+      sudo chmod 755 /etc/init.d/php-fpm
+      sudo chkconfig --levels 235 php-fpm on
+      sudo /etc/init.d/php-fpm start
+      ```
 
-		$SOURCE_ROOT/couchbase/install/bin/couchbase-server -- -noinput &
+  * RHEL (7.5, 7.6), SLES and Ubuntu
+    * Modify the file /<source_root>/php-src/sapi/fpm/php-fpm.service.in to set php-fpm service environment variables:
 
-	You can view the Couchbase UI at   `http://hostname:8091`           
+      ```diff
+      @@ -8,7 +8,7 @@ After=network.target
 
+       [Service]
+      -Type=@php_fpm_systemd@
+      -PIDFile=@EXPANDED_LOCALSTATEDIR@/run/php-fpm.pid
+      -ExecStart=@EXPANDED_SBINDIR@/php-fpm --nodaemonize --fpm-config @EXPANDED_SYSCONFDIR@/php-fpm.conf
+      +Type=simple
+      +PIDFile=/var/run/php-fpm.pid
+      +ExecStart=/usr/local/sbin/php-fpm --nodaemonize --fpm-config /usr/local/etc/php-fpm.conf
+       ExecReload=/bin/kill -USR2 $MAINPID
+       PrivateTmp=true
+      ```
 
+    * Execute the following commands:
+      * RHEL (7.5, 7.6) and Ubuntu (16.04, 18.04, 19.04)
 
-#### References:
-http://www.couchbase.com/nosql-databases/couchbase-server
+        ```bash
+        sudo cp /<source_root>/php-src/sapi/fpm/php-fpm.service.in /lib/systemd/system/php-fpm.service
+        ```
+
+      * SLES (12 SP4, 15)
+
+        ```bash
+        sudo cp /<source_root>/php-src/sapi/fpm/php-fpm.service.in /usr/lib/systemd/system/php-fpm.service
+        ```
+
+      * RHEL (7.5, 7.6), SLES (12 SP4, 15), and Ubuntu (16.04, 18.04, 19.04)
+
+        ```bash
+        sudo systemctl enable php-fpm.service
+        sudo systemctl daemon-reload
+        sudo systemctl start php-fpm.service
+        ```
+
+#### 2) Zend OPcache
+
+* Modify the file /usr/local/etc/php.ini to enable Zend OPcache:
+
+  ```diff
+  @@ -1798,6 +1798,7 @@ ldap.max_links = -1
+   [opcache]
+   ; Determines if Zend OPCache is enabled
+   ;opcache.enable=1
+  + zend_extension=opcache.so
+
+   ; Determines if Zend OPCache is enabled for the CLI version of PHP
+   ;opcache.enable_cli=1
+  ```
+
+   ***Note:*** Execute the command `php -v` to notice the message **with Zend OPcache v7.3.7**
+
+#### 3) Apache if built with PHP
+
+* RHEL and Ubuntu
+  * Open the file /etc/httpd/conf/httpd.conf on RHEL or the file /etc/apache2/apache2.conf on Ubuntu and add the following lines:
+
+    ```apache
+    <FilesMatch \.php$>
+        SetHandler application/x-httpd-php
+    </FilesMatch>
+    ```
+
+  * Execute the following commands:
+    * RHEL (6.10)
+
+      ```bash
+      sudo service httpd restart
+      ```
+
+    * RHEL (7.5, 7.6)
+
+      ```bash
+      sudo systemctl restart httpd
+      ```
+
+    * Ubuntu (16.04, 18.04, 19.04)
+
+      ```bash
+      sudo a2dismod mpm_event
+      sudo a2enmod mpm_prefork
+      sudo systemctl restart apache2
+      ```
+
+* SLES
+  * Open the file ***/etc/apache2/httpd.conf*** and add the following lines:
+
+    ```apache
+    LoadModule php7_module /usr/lib64/apache2/libphp7.so
+    <FilesMatch \.php$>
+        SetHandler application/x-httpd-php
+    </FilesMatch>
+    ```
+
+  * Execute the following commands:
+
+    ```bash
+    sudo a2enmod mpm_prefork
+    sudo systemctl restart apache2
+    ```
+
+## Step 3: Verify if PHP works on Apache HTTP Server
+
+* Create the file `info.php` inside the directory ***/var/www/html*** for RHEL and Ubuntu or inside the directory ***/srv/www/htdocs*** for SLES and add the following lines:
+
+  ```php
+  <?php
+      phpinfo();
+  ?>
+  ```
+
+* Execute the following commands:
+  * RHEL (6.10)
+
+    ```bash
+    sudo service httpd restart
+    ```
+
+  * RHEL (7.5, 7.6)
+
+    ```bash
+    sudo systemctl restart httpd
+    ```
+
+  * SLES (12 SP4, 15) and Ubuntu (16.04, 18.04, 19.04)
+
+    ```bash
+    sudo systemctl restart apache2
+    ```
+
+* Access <http://IP-address/info.php> to see PHP and Apache HTTP Server information
+
+### References:
+
+[PHP Website](https://www.php.net/)  
+[PHP Wiki](https://wiki.php.net)  
+[PHP Source Code](https://github.com/php/php-src)  
