@@ -3,11 +3,12 @@
 Below versions of PHP are available in respective distributions at the time of creation of these build instructions:
 
 * RHEL (6.10) has `5.3.3-49`
-* RHEL (7.5, 7.6) has `5.4.16-46`
+* RHEL (7.5, 7.6, 7.7) has `5.4.16-46`
+* RHEL (8.0) has `7.2.11`
 * SLES (12 SP4, 15, 15 SP1) has `7.2.5`
 * Ubuntu (16.04) has `7.0.33`
 * Ubuntu (18.04) has `7.2.19`
-* Ubuntu (18.04) has `7.3.11`
+* Ubuntu (19.10) has `7.3.11`
 
 The instructions provided below specify the steps to build PHP v7.3.10 on Linux on IBM Z for the following distributions:
 
@@ -94,7 +95,7 @@ _**General Notes:**_
 
 ### 2) Symlink LDAP libraries and GMP header
 
-* RHEL (6.10, 7.5, 7.6, 8.0)
+* RHEL (6.10, 7.5, 7.6, 7.7, 8.0)
 
     ```bash
     sudo ln -sf /usr/lib64/libldap.so /usr/lib/libldap.so
@@ -123,7 +124,7 @@ _**General Notes:**_
 cd /<source_root>
 git clone git://github.com/php/php-src.git
 cd php-src
-git checkout tags/php-7.3.7
+git checkout tags/php-7.3.10
 ```
 
 ### 4) Build PHP
@@ -239,19 +240,19 @@ git checkout tags/php-7.3.7
 
 * CLI, CGI SAPIs, and Apache HTTP Server
   1. Install Apache with development headers
-     * RHEL (6.10, 7.5, 7.6)
+     * RHEL (6.10, 7.5, 7.6, 7.7, 8.0)
 
        ```bash
        sudo yum install httpd httpd-devel
        ```
 
-     * SLES (12 SP4, 15)
+     * SLES (12 SP4, 15, 15 SP1)
 
        ```bash
        sudo zypper install apache2 apache2-devel which w3m
        ```
 
-     * Ubuntu (16.04, 18.04, 19.04)
+     * Ubuntu (16.04, 18.04, 19.10)
 
        ```bash
        sudo apt-get install apache2 apache2-dev
@@ -272,7 +273,7 @@ git checkout tags/php-7.3.7
 #### b. With intl extensions (certain distributions may require to download and install third parties source packages)
 
 * Install extensions dependencies
-  * RHEL (6.10) and SLES (12 SP4, 15) Build ICU
+  * RHEL (6.10) and SLES (12 SP4, 15, 15 SP1) Build ICU
 
     ```bash
     cd /<source_root>
@@ -285,13 +286,13 @@ git checkout tags/php-7.3.7
     sudo ldconfig /usr/local/lib
     ```
 
-  * RHEL (7.5, 7.6)
+  * RHEL (7.5, 7.6, 7.7, 8.0)
 
     ```bash
     sudo yum install libicu-devel icu
     ```
 
-  * Ubuntu (16.04, 18.04, 19.04)
+  * Ubuntu (16.04, 18.04, 19.10)
 
     ```bash
     sudo apt-get install libicu-dev
@@ -321,19 +322,19 @@ git checkout tags/php-7.3.7
 
   * CLI, CGI SAPIs, and Apache HTTP Server
     1. Install Apache with development headers
-       * RHEL (6.10, 7.5, 7.6)
+       * RHEL (6.10, 7.5, 7.6, 7.7, 8.0)
 
          ```bash
          sudo yum install httpd httpd-devel
          ```
 
-       * SLES (12 SP4, 15)
+       * SLES (12 SP4, 15, 15 SP1)
 
          ```bash
          sudo zypper install apache2 apache2-devel which w3m
          ```
 
-       * Ubuntu (16.04, 18.04, 19.04)
+       * Ubuntu (16.04, 18.04, 19.10)
 
          ```bash
          sudo apt-get install apache2 apache2-dev
@@ -435,7 +436,7 @@ php -v
       sudo /etc/init.d/php-fpm start
       ```
 
-  * RHEL (7.5, 7.6), SLES and Ubuntu
+  * RHEL (7.5, 7.6, 7.7. 8.0), SLES and Ubuntu
     * Modify the file /<source_root>/php-src/sapi/fpm/php-fpm.service.in to set php-fpm service environment variables:
 
       ```diff
@@ -453,19 +454,19 @@ php -v
       ```
 
     * Execute the following commands:
-      * RHEL (7.5, 7.6) and Ubuntu (16.04, 18.04, 19.04)
+      * RHEL (7.5, 7.6, 7.7, 8.0) and Ubuntu (16.04, 18.04, 19.10)
 
         ```bash
         sudo cp /<source_root>/php-src/sapi/fpm/php-fpm.service.in /lib/systemd/system/php-fpm.service
         ```
 
-      * SLES (12 SP4, 15)
+      * SLES (12 SP4, 15, 15 SP1)
 
         ```bash
         sudo cp /<source_root>/php-src/sapi/fpm/php-fpm.service.in /usr/lib/systemd/system/php-fpm.service
         ```
 
-      * RHEL (7.5, 7.6), SLES (12 SP4, 15), and Ubuntu (16.04, 18.04, 19.04)
+      * RHEL (7.5, 7.6, 7.7, 8.0), SLES (12 SP4, 15, 15 SP1), and Ubuntu (16.04, 18.04, 19.10)
 
         ```bash
         sudo systemctl enable php-fpm.service
@@ -508,13 +509,13 @@ php -v
       sudo service httpd restart
       ```
 
-    * RHEL (7.5, 7.6)
+    * RHEL (7.5, 7.6, 7.7, 8.0)
 
       ```bash
       sudo systemctl restart httpd
       ```
 
-    * Ubuntu (16.04, 18.04, 19.04)
+    * Ubuntu (16.04, 18.04, 19.10)
 
       ```bash
       sudo a2dismod mpm_event
@@ -556,13 +557,13 @@ php -v
     sudo service httpd restart
     ```
 
-  * RHEL (7.5, 7.6)
+  * RHEL (7.5, 7.6, 7.7, 8.0)
 
     ```bash
     sudo systemctl restart httpd
     ```
 
-  * SLES (12 SP4, 15) and Ubuntu (16.04, 18.04, 19.04)
+  * SLES (12 SP4, 15, 15 SP1) and Ubuntu (16.04, 18.04, 19.10)
 
     ```bash
     sudo systemctl restart apache2
