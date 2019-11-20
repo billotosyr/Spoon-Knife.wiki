@@ -355,6 +355,7 @@ git checkout tags/php-7.3.10
 #### 5) Run test cases (Optional)
 
 ```bash
+mv ext/opcache/tests/log_verbosity_bug.phpt ext/opcache/tests/backlog_verbosity_bug.phptback
 make test
 ```
 
@@ -489,7 +490,7 @@ php -v
    ;opcache.enable_cli=1
   ```
 
-   ***Note:*** Execute the command `php -v` to notice the message **with Zend OPcache v7.3.7**
+   ***Note:*** Execute the command `php -v` to notice the message **with Zend OPcache v7.3.10**
 
 #### 3) Apache if built with PHP
 
